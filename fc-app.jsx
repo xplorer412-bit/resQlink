@@ -97,6 +97,8 @@ function App() {
   const [followAreas, setFollowAreas] = useState(saved.followAreas || []);
   const [savedFeed, setSavedFeed] = useState(saved.savedFeed || []);
   const [kitChecked, setKitChecked] = useState(saved.kitChecked || {});
+  // ของที่ผู้บริจาคเครื่องนี้ส่งให้แต่ละพื้นที่ { areaId: { สิ่งของ: จำนวน } } ใช้ลดตัวเลข "ขาดอีก"
+  const [pledges, setPledges] = useState(saved.pledges || {});
   const [feed, setFeed] = useState(loadFeed);
   const [seenFeedAt, setSeenFeedAt] = useState(Date.now());
   const [toastMsg, setToastMsg] = useState(null);
@@ -137,8 +139,8 @@ function App() {
 
   useEffect(() => {
     if (screen === 'splash') return;
-    saveState({ screen: screen === 'mission' && !mission ? 'home' : screen, params, role, myRequest, mission, taken, extraHistory, donations, largeText, followHazards, followAreas, savedFeed, kitChecked });
-  }, [screen, params, role, myRequest, mission, taken, extraHistory, donations, largeText, followHazards, followAreas, savedFeed, kitChecked]);
+    saveState({ screen: screen === 'mission' && !mission ? 'home' : screen, params, role, myRequest, mission, taken, extraHistory, donations, largeText, followHazards, followAreas, savedFeed, kitChecked, pledges });
+  }, [screen, params, role, myRequest, mission, taken, extraHistory, donations, largeText, followHazards, followAreas, savedFeed, kitChecked, pledges]);
 
   const toast = (m) => { setToastMsg(m); clearTimeout(toastT.current); toastT.current = setTimeout(() => setToastMsg(null), 2600); };
 
@@ -196,7 +198,7 @@ function App() {
     markRead: () => setReadNotifs(true),
     openRequests: allRequests.filter(r => !taken.includes(r.id)),
     newSOS: sosTasks.filter(r => !taken.includes(r.id)).length,
-    liveSOS,
+    liveSOS, pledges,
     findRequest, sync, syncMode: FC_SYNC.mode,
     // feed
     feed, newFeed, seenFeedAt, markFeedSeen: () => setSeenFeedAt(Date.now()),
@@ -268,6 +270,7 @@ function App() {
     addDonation: (d) => {
       const nd = { ...d, id: 'DN-0' + (940 + donations.length), date: 'วันนี้', status: 0, result: '' };
       setDonations([nd, ...donations]);
+      if (d.areaId && d.given) setPledges(p => { const cur = { ...(p[d.areaId] || {}) }; Object.entries(d.given).forEach(([k, n]) => { cur[k] = (cur[k] || 0) + n; }); return { ...p, [d.areaId]: cur }; });
       reset('dtrack');
       toast('ขอบคุณสำหรับการบริจาค! ติดตามสถานะได้ที่นี่');
     },

@@ -175,6 +175,8 @@
     });
     await t('T20', 'ผู้บริจาค: บริจาคเงิน 1,000 บาท → ติดตามจนส่งถึง', async () => {
       await jump('donor', 'ขั้นตอนบริจาค');
+      assert(text().includes('เลือกพื้นที่ก่อน'), 'ขั้นเลือกพื้นที่ไม่มีแผงบอกสิ่งที่ต้องช่วย');
+      await click('.area-pick', 'อ.บางบาล'); assert(text().includes('สิ่งที่พื้นที่นี้ยังขาด'), 'เลือกพื้นที่แล้วไม่เห็นสิ่งที่ขาด'); await click('.bar-bottom .btn', 'ถัดไป');
       await click('button.card', 'บริจาคเงิน'); await click('.bar-bottom .btn', 'ถัดไป');
       await click('button', '1,000', true); await click('.bar-bottom .btn', 'ถัดไป');
       await click('.photo-slot', 'อัปโหลดรูป'); await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
@@ -183,7 +185,8 @@
       assert(text().includes('ส่งมอบให้ผู้ประสบภัย'), 'สถานะไม่ถึงส่งมอบ');
     });
     await t('T21', 'ผู้บริจาค: บริจาคสิ่งของ (หน้ากาก N95)', async () => {
-      await jump(null, 'ขั้นตอนบริจาค'); await click('button.card', 'หน้ากาก/ป้องกัน'); await click('.bar-bottom .btn', 'ถัดไป');
+      await jump(null, 'ขั้นตอนบริจาค'); await click('.fchip', 'เชียงใหม่'); await click('.area-pick', 'อ.เมือง จ.เชียงใหม่'); await click('.bar-bottom .btn', 'ถัดไป');
+      await click('button.card', 'หน้ากาก/ป้องกัน'); await click('.bar-bottom .btn', 'ถัดไป');
       const row = $$('.list-i').find(r => r.innerText.includes('หน้ากาก N95')); for (let i = 0; i < 3; i++) { row.querySelector('[aria-label="เพิ่ม"]').click(); await sleep(60); }
       await click('.bar-bottom .btn', 'ถัดไป'); await click('.photo-slot', 'อัปโหลดรูป'); await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
       assert(text().includes('หน้ากาก N95 3'), 'ไม่พบรายการสิ่งของ');
@@ -243,13 +246,38 @@
       const card = $$('.main .card').filter(vis).find(c => c.innerText.includes('ช่วยคำร้องนี้') && c.innerText.includes('ภัยหนาว'));
       assert(card, 'ผู้บริจาคไม่เห็นคำร้อง SOS'); assert(!text().includes('081-234-5678'), 'ผู้บริจาคเห็นเบอร์โทรผู้ประสบภัย');
       [...card.querySelectorAll('.btn')].find(b => b.textContent.includes('ช่วยคำร้องนี้')).click(); await sleep(400);
-      assert(text().includes('บริจาคให้คำร้อง SOS #' + id), 'ไม่แสดงว่าบริจาคให้คำร้องไหน');
+      assert(text().includes('คุณกำลังช่วย') && text().includes('คำร้อง SOS #' + id) && text().includes('สิ่งที่ผู้ประสบภัยต้องการ'), 'ไม่แสดงว่าบริจาคให้คำร้องไหน/ต้องการอะไร');
       const row = $$('.list-i').find(r => r.innerText.includes('ผ้าห่ม')); assert(row, 'ไม่ได้เลือกประเภทเสื้อผ้า/ผ้าห่มให้อัตโนมัติ');
       row.querySelector('[aria-label="เพิ่ม"]').click(); await sleep(150);
       await click('.bar-bottom .btn', 'ถัดไป'); await click('.photo-slot', 'อัปโหลดรูป'); await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
       assert(text().includes('ให้คำร้อง #' + id), 'รายการบริจาคไม่ผูกกับคำร้อง');
       await jump('victim', 'ติดตามสถานะ'); await click('.btn', 'ยกเลิกคำร้อง', false, 300);
       return id;
+    });
+    await t('T30', 'ผู้บริจาค: เห็นความขาดแคลนรายจังหวัด เลือกพื้นที่ และเห็นสิ่งที่ต้องช่วยทุกขั้นตอน', async () => {
+      await jump('donor', 'ศูนย์รวมการบริจาค');
+      const provCards = $$('.prov-card').filter(vis); assert(provCards.length >= 5, 'ไม่แสดงการ์ดรายจังหวัด');
+      assert(provCards.every(c => c.innerText.includes('ขาดอีก') || c.innerText.includes('SOS')), 'การ์ดจังหวัดไม่บอกว่าขาดอะไรเท่าไหร่');
+      provCards.find(c => c.dataset.prov === 'น่าน').click(); await sleep(350);
+      assert(text().includes('สิ่งที่ จ.น่าน ขาดแคลน') && text().includes('เต็นท์'), 'ไม่แสดงรายละเอียดจังหวัดที่เลือก');
+      const card = $$('.main [data-area]').filter(vis); assert(card.length === 1 && card[0].dataset.area === 'a5', 'พื้นที่ในจังหวัดกรองไม่ถูก');
+      const gapBefore = +(card[0].innerText.match(/เต็นท์\s*ขาดอีก ([\d,]+)/) || [])[1]?.replace(/,/g, ''); assert(gapBefore > 0, 'อ่านจำนวนเต็นท์ที่ขาดไม่ได้');
+      [...card[0].querySelectorAll('.btn')].find(b => b.textContent.includes('ช่วยพื้นที่นี้')).click(); await sleep(350);
+      const panelOK = () => text().includes('คุณกำลังช่วย') && text().includes('อ.บ่อเกลือ จ.น่าน') && text().includes('สิ่งที่พื้นที่นี้ยังขาด');
+      assert(panelOK(), 'ขั้น "บริจาคแบบไหน" ไม่เห็นสิ่งที่ต้องช่วย');
+      assert(find('button.card', 'บริจาคอุปกรณ์').innerText.includes('ต้องการ: เต็นท์'), 'การ์ดประเภทไม่บอกว่าพื้นที่ต้องการอะไร');
+      await click('button.card', 'บริจาคอุปกรณ์'); await click('.bar-bottom .btn', 'ถัดไป');
+      assert(panelOK(), 'ขั้นเลือกสิ่งของไม่เห็นสิ่งที่ต้องช่วย');
+      const row = $$('.list-i').find(r => r.innerText.startsWith('เต็นท์')); assert(row && row.innerText.includes('ขาดอีก'), 'รายการสิ่งของไม่บอกจำนวนที่ขาด');
+      row.querySelector('[aria-label="เพิ่ม 10"]').click(); await sleep(200);
+      assert(text().includes('ขาด ' + gapBefore.toLocaleString() + ' → ' + (gapBefore - 10).toLocaleString()), 'ไม่แสดงผลหลังบริจาค');
+      await click('.bar-bottom .btn', 'ถัดไป');
+      assert(panelOK() && text().includes('สรุปสิ่งที่คุณช่วย') && text().includes('เต็นท์ × 10'), 'ขั้นสุดท้ายไม่สรุปสิ่งที่ช่วย');
+      await click('.photo-slot', 'อัปโหลดรูป'); await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
+      await jump(null, 'ศูนย์รวมการบริจาค'); $$('.prov-card').find(c => c.dataset.prov === 'น่าน').click(); await sleep(300);
+      const after = +($$('.main [data-area="a5"]')[0].innerText.match(/เต็นท์\s*ขาดอีก ([\d,]+)/) || [])[1]?.replace(/,/g, '');
+      assert(after === gapBefore - 10, `จำนวนที่ขาดไม่ลดลง (${gapBefore} → ${after})`);
+      return `เต็นท์ ขาด ${gapBefore} → ${after}`;
     });
     await t('T23', 'ไม่มีการล้นแนวนอนทุกหน้า (20 หน้า)', async () => {
       const plan = { victim: ['หน้าหลัก', 'แจ้ง SOS', 'ติดตามสถานะ', 'ฟีดข่าว', 'คู่มือรับมือภัย', 'คู่มือ: แผ่นดินไหว', 'แจ้งเตือน', 'โปรไฟล์'], volunteer: ['หน้าหลัก', 'แผนที่', 'รายการภารกิจ', 'รายละเอียดคำร้อง', 'ประวัติภารกิจ'], donor: ['หน้าหลัก', 'ศูนย์รวมการบริจาค', 'ขั้นตอนบริจาค', 'ติดตามการบริจาค', 'รายงานสรุป'] };

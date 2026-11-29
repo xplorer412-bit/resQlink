@@ -444,6 +444,19 @@ textarea.input { height: 96px; padding: 12px 16px; font-size: 17px; resize: none
 .gstep.compact p { font-size: 14.5px; line-height: 1.5; }
 .gstep.compact .num { width: 26px; height: 26px; font-size: 13px; }
 .filters.flush { padding-left: 0; padding-right: 0; }
+
+/* ---------- Donor: จังหวัด / แผงความต้องการ ---------- */
+.prov-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.prov-card { transition: box-shadow .15s, transform .12s; }
+.np-title { display: flex; align-items: center; gap: 6px; font-family: var(--f-head); font-weight: 600; font-size: 13.5px; color: var(--ink-3); }
+.donate-layout { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.donate-side { order: -1; }
+@media (min-width: 900px) {
+  .donate-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; }
+  .donate-side { order: 2; position: sticky; top: 0; }
+}
+.qty-in { width: 64px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); text-align: center; font-family: var(--f-head); font-weight: 600; font-size: 18px; outline: 0; }
+.qty-in:focus { border-color: var(--sky); }
 .gfocus { display: flex; flex-direction: column; gap: 16px; max-width: 760px; margin: 0 auto; }
 .gfocus .gart { border-radius: 22px; }
 .gfocus h2 { font-size: 26px; line-height: 1.3; }
