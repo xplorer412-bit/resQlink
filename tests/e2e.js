@@ -188,7 +188,12 @@
       await jump(null, 'ขั้นตอนบริจาค'); await click('.fchip', 'เชียงใหม่'); await click('.area-pick', 'อ.เมือง จ.เชียงใหม่'); await click('.bar-bottom .btn', 'ถัดไป');
       await click('button.card', 'หน้ากาก/ป้องกัน'); await click('.bar-bottom .btn', 'ถัดไป');
       const row = $$('.list-i').find(r => r.innerText.includes('หน้ากาก N95')); for (let i = 0; i < 3; i++) { row.querySelector('[aria-label="เพิ่ม"]').click(); await sleep(60); }
-      await click('.bar-bottom .btn', 'ถัดไป'); await click('.photo-slot', 'อัปโหลดรูป'); await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
+      await click('.bar-bottom .btn', 'ถัดไป'); await click('.photo-slot', 'อัปโหลดรูป');
+      assert(document.querySelector('.bar-bottom .btn').disabled, 'ยืนยันได้ทั้งที่ยังไม่เลือกวิธีส่ง');
+      await click('.deliv-mode', 'ศูนย์พักพิง'); assert($$('.drop-card').filter(vis).length >= 1, 'ไม่แสดงรายชื่อศูนย์พักพิง');
+      const sh = await click('.drop-card', 'ห้องปลอดฝุ่น'); assert(sh.innerText.includes('ถ.โชตนา') && sh.innerText.includes('053-000-401'), 'ไม่แสดงที่อยู่/เบอร์ศูนย์พักพิง');
+      await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
+      assert(text().includes('ส่งให้ศูนย์พักพิง') && text().includes('ห้องปลอดฝุ่น'), 'หน้าติดตามไม่บอกว่าส่งที่ไหน');
       assert(text().includes('หน้ากาก N95 3'), 'ไม่พบรายการสิ่งของ');
     });
     await t('T22', 'ศูนย์บริจาค กรองภัยหนาว', async () => {
@@ -249,7 +254,9 @@
       assert(text().includes('คุณกำลังช่วย') && text().includes('คำร้อง SOS #' + id) && text().includes('สิ่งที่ผู้ประสบภัยต้องการ'), 'ไม่แสดงว่าบริจาคให้คำร้องไหน/ต้องการอะไร');
       const row = $$('.list-i').find(r => r.innerText.includes('ผ้าห่ม')); assert(row, 'ไม่ได้เลือกประเภทเสื้อผ้า/ผ้าห่มให้อัตโนมัติ');
       row.querySelector('[aria-label="เพิ่ม"]').click(); await sleep(150);
-      await click('.bar-bottom .btn', 'ถัดไป'); await click('.photo-slot', 'อัปโหลดรูป'); await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
+      await click('.bar-bottom .btn', 'ถัดไป'); await click('.photo-slot', 'อัปโหลดรูป');
+      await click('.deliv-mode', 'จัดส่ง'); await click('.seg button', 'ส่งเอง', true); assert(text().includes('นำของไปส่งถึงผู้ประสบภัยด้วยตัวเอง') && text().includes('คำร้อง SOS #' + id), 'ตัวเลือกส่งเองไม่แสดงปลายทาง');
+      await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
       assert(text().includes('ให้คำร้อง #' + id), 'รายการบริจาคไม่ผูกกับคำร้อง');
       await jump('victim', 'ติดตามสถานะ'); await click('.btn', 'ยกเลิกคำร้อง', false, 300);
       return id;
@@ -273,7 +280,10 @@
       assert(text().includes('ขาด ' + gapBefore.toLocaleString() + ' → ' + (gapBefore - 10).toLocaleString()), 'ไม่แสดงผลหลังบริจาค');
       await click('.bar-bottom .btn', 'ถัดไป');
       assert(panelOK() && text().includes('สรุปสิ่งที่คุณช่วย') && text().includes('เต็นท์ × 10'), 'ขั้นสุดท้ายไม่สรุปสิ่งที่ช่วย');
-      await click('.photo-slot', 'อัปโหลดรูป'); await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
+      await click('.photo-slot', 'อัปโหลดรูป'); await click('.deliv-mode', 'จัดส่ง'); await click('.seg button', 'ส่งให้อาสาในพื้นที่');
+      const v = await click('.drop-card', 'อาสาภัยพิบัติบ่อเกลือ'); assert(v.innerText.includes('อบต.บ่อเกลือใต้') && v.innerText.includes('081-000-1501'), 'ไม่แสดงที่อยู่ของอาสาในพื้นที่');
+      assert(text().includes('วิธีส่ง: ส่งให้อาสาในพื้นที่'), 'สรุปไม่บอกวิธีส่ง');
+      await click('.bar-bottom .btn', 'ยืนยันการบริจาค', false, 350);
       await jump(null, 'ศูนย์รวมการบริจาค'); $$('.prov-card').find(c => c.dataset.prov === 'น่าน').click(); await sleep(300);
       const after = +($$('.main [data-area="a5"]')[0].innerText.match(/เต็นท์\s*ขาดอีก ([\d,]+)/) || [])[1]?.replace(/,/g, '');
       assert(after === gapBefore - 10, `จำนวนที่ขาดไม่ลดลง (${gapBefore} → ${after})`);

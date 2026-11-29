@@ -340,6 +340,104 @@ function NeedsPanel({ sos, a, type, items, amount }) {
   );
 }
 
+// ---------- วิธีส่งของ: 1) จัดส่ง (ส่งเอง / ส่งให้อาสาในพื้นที่)  2) ส่งให้ศูนย์พักพิง/ศูนย์หลบภัย ----------
+function destInfo(dest, pts, targetLabel) {
+  if (dest.mode === 'deliver' && dest.sub === 'self') return { kind: 'ส่งเองถึงผู้ประสบภัย', name: targetLabel, address: targetLabel, icon: 'Car' };
+  const list = dest.mode === 'shelter' ? pts.shelters : dest.mode === 'deliver' && dest.sub === 'volunteer' ? pts.volunteers : [];
+  const p = list.find(x => x.id === dest.id);
+  if (!p) return null;
+  return { kind: dest.mode === 'shelter' ? 'ส่งให้ศูนย์พักพิง' : 'ส่งให้อาสาในพื้นที่', name: p.name, address: p.address, phone: p.phone, icon: dest.mode === 'shelter' ? 'House' : 'Users' };
+}
+
+function DropPointCard({ p, kind, on, onPick, type }) {
+  const fc = useFC();
+  const copy = (e) => { e.stopPropagation(); const t = p.name + '\n' + p.address + '\nโทร ' + p.phone; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => fc.toast('คัดลอกที่อยู่แล้ว'), () => fc.toast(p.address)); };
+  const full = kind === 'shelter' && p.cap && p.now / p.cap > 0.9;
+  return (
+    <div className="card drop-card" role="radio" aria-checked={on} tabIndex={0} data-point={p.id}
+      onClick={() => onPick(p.id)} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onPick(p.id))}
+      style={{ cursor: 'pointer', border: '2.5px solid ' + (on ? 'var(--orange)' : 'var(--line)'), boxShadow: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
+        <span style={{ width: 40, height: 40, borderRadius: 12, background: kind === 'shelter' ? 'var(--green-soft)' : 'var(--sky-soft)', color: kind === 'shelter' ? 'var(--green)' : '#2B86B5', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={kind === 'shelter' ? 'House' : 'Users'} size={20} /></span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>{p.name}</b>
+          {p.contact && <p className="muted" style={{ fontSize: 13.5 }}>ผู้ประสานงาน: {p.contact}</p>}
+        </div>
+        {on ? <Icon name="CircleCheck" size={24} color="var(--orange)" /> : p.dist ? <span className="muted" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{p.dist} กม.</span> : null}
+      </div>
+      <p className="row" style={{ fontSize: 14.5, gap: 6, alignItems: 'flex-start', lineHeight: 1.45 }}><Icon name="MapPin" size={16} color="var(--red)" style={{ marginTop: 2 }} /><span>{p.address}</span></p>
+      <p className="row muted" style={{ fontSize: 13.5, gap: 6 }}><Icon name="Clock" size={15} />{p.hours}</p>
+      {kind === 'shelter' && p.cap > 0 && <div>
+        <div className="row" style={{ justifyContent: 'space-between', fontSize: 13.5, marginBottom: 3 }}><span className="muted">พักอยู่ {p.now.toLocaleString()} / {p.cap.toLocaleString()} คน</span>{full && <b style={{ color: 'var(--red-dk)' }}>ใกล้เต็ม</b>}</div>
+        <div className="progress" style={{ height: 6 }}><i style={{ width: Math.round(p.now / p.cap * 100) + '%', background: full ? 'var(--red)' : 'var(--sky)' }} /></div>
+      </div>}
+      {kind === 'shelter' && <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><span className="muted" style={{ fontSize: 13 }}>รับของ:</span>{p.accepts.map(t => { const d = DONATE_TYPES.find(x => x.id === t); const match = t === type; return <span key={t} className="chip" style={{ height: 24, fontSize: 12, background: match ? 'var(--green)' : '#EEF2F5', color: match ? '#fff' : 'var(--ink-2)' }}>{match && <Icon name="Check" size={12} stroke={3} />}{d.label}</span>; })}</div>}
+      {kind === 'shelter' && !p.accepts.includes(type) && <p style={{ fontSize: 13, color: 'var(--orange-dk)' }}>ศูนย์นี้ยังไม่ได้แจ้งว่ารับของประเภทนี้ โปรดโทรสอบถามก่อนส่ง</p>}
+      {on && <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={copy}><Icon name="Copy" size={16} />คัดลอกที่อยู่</button>
+        <a className="btn btn-outline btn-sm" style={{ flex: 1 }} href={'tel:' + p.phone.replace(/-/g, '')} onClick={e => e.stopPropagation()}><Icon name="Phone" size={16} />{p.phone}</a>
+      </div>}
+    </div>
+  );
+}
+
+function DeliveryPicker({ dest, setDest, pts, targetLabel, type }) {
+  const Mode = ({ id, icon, title, desc }) => {
+    const on = dest.mode === id;
+    return (
+      <button className="card deliv-mode" aria-pressed={on} onClick={() => setDest({ mode: id, sub: id === 'deliver' ? dest.sub : null, id: null })}
+        style={{ textAlign: 'left', display: 'flex', gap: 12, alignItems: 'center', border: '2.5px solid ' + (on ? 'var(--orange)' : 'transparent') }}>
+        <span style={{ width: 46, height: 46, borderRadius: 14, background: on ? 'var(--orange)' : 'var(--orange-soft)', color: on ? '#fff' : 'var(--orange-dk)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={icon} size={24} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}><b style={{ display: 'block', fontFamily: 'var(--f-head)', fontSize: 17 }}>{title}</b><span style={{ fontSize: 13.5, color: 'var(--ink-3)' }}>{desc}</span></span>
+        {on && <Icon name="CircleCheck" size={24} color="var(--orange)" />}
+      </button>
+    );
+  };
+  return (
+    <div>
+      <label className="field-l">ส่งของอย่างไร</label>
+      <Mode id="deliver" icon="Truck" title="1. จัดส่ง" desc="ส่งเองถึงผู้ประสบภัย หรือส่งให้อาสาในพื้นที่" />
+
+      {dest.mode === 'deliver' && (
+        <div className="fade-in deliv-sub">
+          <div className="seg" role="tablist">
+            <button role="tab" aria-selected={dest.sub === 'self'} className={dest.sub === 'self' ? 'on' : ''} onClick={() => setDest({ mode: 'deliver', sub: 'self', id: null })}>ส่งเอง</button>
+            <button role="tab" aria-selected={dest.sub === 'volunteer'} className={dest.sub === 'volunteer' ? 'on' : ''} onClick={() => setDest({ mode: 'deliver', sub: 'volunteer', id: null })}>ส่งให้อาสาในพื้นที่</button>
+          </div>
+          {!dest.sub && <p className="muted" style={{ fontSize: 14, marginTop: 8 }}>เลือกว่าจะนำของไปส่งเอง หรือส่งให้อาสาในพื้นที่เป็นผู้กระจายของ</p>}
+          {dest.sub === 'self' && (
+            <div className="card" style={{ marginTop: 12, boxShadow: 'none', background: 'var(--sky-soft)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <p className="row" style={{ gap: 8, fontSize: 15 }}><Icon name="Car" size={20} color="var(--navy)" /><b>นำของไปส่งถึงผู้ประสบภัยด้วยตัวเอง</b></p>
+              <p style={{ fontSize: 14.5 }}>ปลายทาง: <b>{targetLabel}</b></p>
+              <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)' }}>
+                <li>เช็กเส้นทางที่ปิดในหน้าข่าวสารก่อนออกเดินทาง</li>
+                <li>ไม่เข้าพื้นที่ที่เจ้าหน้าที่ประกาศห้าม · แนะนำให้นัดจุดส่งมอบกับอาสาในพื้นที่</li>
+                {pts.volunteers[0] && <li>ติดต่ออาสาในพื้นที่: {pts.volunteers[0].name} <a href={'tel:' + pts.volunteers[0].phone.replace(/-/g, '')} style={{ color: '#2B86B5', fontWeight: 600 }}>{pts.volunteers[0].phone}</a></li>}
+              </ul>
+            </div>
+          )}
+          {dest.sub === 'volunteer' && (
+            <div className="stack" style={{ marginTop: 12 }}>
+              <p className="muted" style={{ fontSize: 14 }}>เลือกอาสาในพื้นที่ที่จะส่งของให้ ({pts.volunteers.length} จุด)</p>
+              {pts.volunteers.map(p => <DropPointCard key={p.id} p={p} kind="volunteer" type={type} on={dest.id === p.id} onPick={id => setDest({ ...dest, id })} />)}
+            </div>
+          )}
+        </div>
+      )}
+
+      <div style={{ height: 12 }} />
+      <Mode id="shelter" icon="House" title="2. ส่งให้ศูนย์พักพิง / ศูนย์หลบภัย" desc={pts.shelters.length + ' แห่งในพื้นที่'} />
+
+      {dest.mode === 'shelter' && (
+        <div className="stack fade-in deliv-sub">
+          <p className="muted" style={{ fontSize: 14 }}>เลือกศูนย์พักพิง / ศูนย์หลบภัยในพื้นที่ ({pts.shelters.length} แห่ง)</p>
+          {pts.shelters.map(p => <DropPointCard key={p.id} p={p} kind="shelter" type={type} on={dest.id === p.id} onPick={id => setDest({ ...dest, id })} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DonateFlow() {
   const fc = useFC();
   // บริจาคให้คำร้อง SOS โดยตรง (มาจากปุ่ม "ช่วยคำร้องนี้")
@@ -353,8 +451,13 @@ function DonateFlow() {
   const [items, setItems] = useState({});
   const [step, setStep] = useState(start);
   const [slip, setSlip] = useState(false);
-  const [method, setMethod] = useState('dropoff');
+  const [dest, setDest] = useState({ mode: null, sub: null, id: null });
   const a = area ? areaById(area) : null;
+  // จุดรับของ: ใช้ของพื้นที่ที่เลือก หรือพื้นที่ในจังหวัดเดียวกับคำร้อง SOS
+  const ptsArea = a ? a.id : sos ? (FC_DATA.areaNeeds.find(x => x.prov === provOfSOS(sos)) || FC_DATA.areaNeeds.find(x => x.hazard === sos.hazard) || FC_DATA.areaNeeds[0]).id : null;
+  const pts = (ptsArea && FC_DATA.dropPoints[ptsArea]) || { volunteers: [], shelters: [] };
+  const targetLabel = sos ? 'คำร้อง SOS #' + sos.id + ' · ' + publicArea(sos.area) : a ? a.area + ' จ.' + a.prov : '';
+  const D = destInfo(dest, pts, targetLabel);
   const aItems = a ? areaItems(fc, a) : [];
   const qty = (k, d) => setItems(s => ({ ...s, [k]: Math.max(0, (s[k] || 0) + d) }));
   const setQty = (k, n) => setItems(s => ({ ...s, [k]: Math.max(0, n) }));
@@ -362,14 +465,15 @@ function DonateFlow() {
   const itemList = [...needed.map(it => it.k), ...(ITEM_LIST[type] || []).filter(k => !needed.some(it => it.k === k))];
   const given = Object.entries(items).filter(([, n]) => n);
   const totalItems = given.reduce((s, [, n]) => s + n, 0);
-  const canNext = [!!(a || sos), !!type, type === 'money' ? amount > 0 : totalItems > 0, slip][step];
+  const canNext = [!!(a || sos), !!type, type === 'money' ? amount > 0 : totalItems > 0, slip && (type === 'money' || !!D)][step];
   const provs = provinceSummary(fc);
   const sosTypes = sos ? sos.needs.map(n => NEED_TO_DONATE[n]) : [];
 
   const finish = () => {
     const title = type === 'money' ? `บริจาคเงิน ${amount.toLocaleString()} บาท` : given.map(([k, n]) => `${k.replace(/ \(.+\)/, '')} ${n}`).join(', ');
-    if (sos) fc.addDonation({ type, hazard: sos.hazard, title, area: publicArea(sos.area), reqId: sos.id });
-    else fc.addDonation({ type, hazard: a.hazard, title, area: a.area + ' จ.' + a.prov, areaId: a.id, given: type === 'money' ? null : Object.fromEntries(given) });
+    const delivery = type === 'money' ? null : D;
+    if (sos) fc.addDonation({ type, hazard: sos.hazard, title, area: publicArea(sos.area), reqId: sos.id, dest: delivery });
+    else fc.addDonation({ type, hazard: a.hazard, title, area: a.area + ' จ.' + a.prov, areaId: a.id, given: type === 'money' ? null : Object.fromEntries(given), dest: delivery });
   };
 
   const titles = ['เลือกพื้นที่ที่จะช่วย', 'บริจาคแบบไหน?', type === 'money' ? 'จำนวนเงิน' : 'เลือกสิ่งของและจำนวน', type === 'money' ? 'โอนเงินและแนบสลิป' : 'ส่งของและแนบหลักฐาน'];
@@ -480,6 +584,7 @@ function DonateFlow() {
                   <p style={{ fontSize: 15, marginTop: 6 }}>ให้: <b>{sos ? 'คำร้อง SOS #' + sos.id : a.area + ' จ.' + a.prov}</b></p>
                   {type === 'money' ? <p style={{ fontSize: 15 }}>เงิน <b>{amount.toLocaleString()} บาท</b> เพื่อจัดซื้อของที่ขาดมากที่สุด</p>
                     : <ul style={{ margin: '6px 0 0', paddingLeft: 20, fontSize: 15, lineHeight: 1.7 }}>{given.map(([k, n]) => { const it = aItems.find(i => i.k === k); return <li key={k}><b>{k} × {n.toLocaleString()}</b>{it && it.gap > 0 && <span className="muted"> — ขาด {it.gap.toLocaleString()} → {Math.max(0, it.gap - n) ? Math.max(0, it.gap - n).toLocaleString() : 'ครบ'}</span>}</li>; })}</ul>}
+                  {type !== 'money' && <p className="row" style={{ fontSize: 15, marginTop: 8, gap: 6, alignItems: 'flex-start' }}><Icon name={D ? D.icon : 'Truck'} size={17} style={{ marginTop: 3 }} /><span>วิธีส่ง: {D ? <><b>{D.kind}</b>{D.name !== D.address && <> · {D.name}</>}<br /><span className="muted" style={{ fontSize: 14 }}>{D.address}</span></> : <span style={{ color: 'var(--orange-dk)' }}>ยังไม่ได้เลือก (เลือกด้านล่าง)</span>}</span></p>}
                 </div>
                 {type === 'money' ? (
                   <div className="card" style={{ boxShadow: 'none', border: '1.5px solid var(--line)', textAlign: 'center' }}>
@@ -492,19 +597,7 @@ function DonateFlow() {
                     <button className="btn btn-outline btn-sm" style={{ margin: '12px auto 0' }} onClick={() => fc.toast('คัดลอกเลขบัญชี 123-4-56789-0 แล้ว')}><Icon name="Copy" size={18} /> คัดลอกเลขบัญชี</button>
                   </div>
                 ) : (
-                  <>
-                    <div className="seg">
-                      <button className={method === 'dropoff' ? 'on' : ''} onClick={() => setMethod('dropoff')}>นำไปส่งเอง</button>
-                      <button className={method === 'pickup' ? 'on' : ''} onClick={() => setMethod('pickup')}>ให้อาสามารับ</button>
-                    </div>
-                    <div className="card" style={{ marginTop: 12, boxShadow: 'none', border: '1.5px solid var(--line)', display: 'flex', gap: 12 }}>
-                      <Icon name={method === 'dropoff' ? 'Warehouse' : 'Truck'} size={26} color="var(--navy)" />
-                      <div style={{ fontSize: 16 }}>
-                        {method === 'dropoff' ? <><b>ศูนย์รับบริจาค ศาลากลางจังหวัด{sos ? (provOfSOS(sos) || '') : a.prov}</b><p className="muted" style={{ fontSize: 15 }}>เปิด 08:00–20:00 ทุกวัน</p></>
-                          : <><b>อาสาจะไปรับที่บ้านคุณ</b><p className="muted" style={{ fontSize: 15 }}>ภายใน 24 ชม. (สำหรับของ 10 ชิ้นขึ้นไป)</p></>}
-                      </div>
-                    </div>
-                  </>
+                  <DeliveryPicker dest={dest} setDest={setDest} pts={pts} targetLabel={targetLabel} type={type} />
                 )}
                 <label className="field-l" style={{ marginTop: 18 }}>{type === 'money' ? 'แนบสลิปโอนเงิน' : 'แนบรูปของ / ใบรับของ'}</label>
                 {slip ? (
@@ -551,6 +644,7 @@ function DonateTrackScreen() {
                 <Icon name={isOpen ? 'ChevronUp' : 'ChevronDown'} size={22} color="var(--ink-3)" />
               </button>
               <div className="row" style={{ marginTop: 12, gap: 6, flexWrap: 'wrap' }}>{d.hazard && <HazardChip type={d.hazard} />}{d.reqId && <span className="chip chip-red"><Icon name="Siren" size={14} />ให้คำร้อง #{d.reqId}</span>}<span className={'chip ' + (d.status === 3 ? 'chip-green' : 'chip-sky')}><span className="d" />{DTRACK_STEPS[d.status].label}</span></div>
+              {d.dest && <p className="row" style={{ fontSize: 14, marginTop: 10, gap: 6, alignItems: 'flex-start', color: 'var(--ink-2)' }}><Icon name={d.dest.icon || 'Truck'} size={16} style={{ marginTop: 2 }} /><span><b>{d.dest.kind}</b>{d.dest.name !== d.dest.address && <> · {d.dest.name}</>}<br /><span className="muted" style={{ fontSize: 13.5 }}>{d.dest.address}</span></span></p>}
               {isOpen && (
                 <div className="fade-in" style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
                   <Timeline steps={DTRACK_STEPS} cur={d.status === 3 ? 4 : d.status} />
