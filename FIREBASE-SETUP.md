@@ -59,7 +59,7 @@ service cloud.firestore {
 ## 5. คัดลอก config ใส่เว็บ
 1. ⚙️ **Project settings** → เลื่อนลงไปที่ **Your apps** → กดไอคอน **`</>`** (Web) → ตั้งชื่อแอป → Register app
 2. จะเห็นโค้ด `const firebaseConfig = { ... }` — คัดลอกเฉพาะส่วนใน `{ ... }`
-3. เปิดไฟล์ [`fc-config.js`](fc-config.js) แล้วแทน `null`:
+3. เปิดไฟล์ [`rql-config.js`](rql-config.js) แล้วแทน `null`:
 
 ```js
 window.FC_FIREBASE_CONFIG = {
@@ -78,7 +78,7 @@ window.FC_FIREBASE_CONFIG = {
 **Authentication → Settings → Authorized domains → Add domain** → ใส่ `ชื่อผู้ใช้.github.io`
 
 ## 7. อัปโหลดขึ้น GitHub แล้วทดสอบ
-1. อัปโหลดไฟล์ที่เปลี่ยน: `fc-config.js`, `fc-sync.js`, `fc-app.jsx`, `fc-ui.jsx`, `fc-victim.jsx`, `fc-volunteer.jsx`, `index.html`, `FloodCare.html`
+1. อัปโหลดไฟล์ที่เปลี่ยน: `rql-config.js`, `rql-sync.js`, `rql-app.jsx`, `rql-ui.jsx`, `rql-victim.jsx`, `rql-volunteer.jsx`, `index.html`, `resQlink.html`
 2. รอ GitHub Pages อัปเดต 1–2 นาที แล้วกด **Ctrl+F5** ทุกเครื่อง
 3. เครื่องที่ 1: ผู้ประสบภัย → กด SOS → ส่ง
 4. เครื่องที่ 2: อาสา → หน้า "คำร้อง" ใต้หัวข้อจะขึ้น 🟢 **ออนไลน์ · เห็นคำร้องจากทุกเครื่อง** และเห็นคำร้อง "SOS ใหม่" อยู่บนสุด
