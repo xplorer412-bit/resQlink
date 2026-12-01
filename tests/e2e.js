@@ -111,7 +111,7 @@
       const s = document.querySelector('.search input'); setInput(s, 'ระยอง'); await sleep(250);
       assert(cards().length && cards().every(c => c.innerText.includes('ระยอง')), 'ค้นหาผิด'); setInput(s, ''); await sleep(200);
       await feedTab('เตือนภัยด่วน');
-      const ok = cards().every(c => ['rgb(231, 76, 60)', 'rgb(232, 129, 31)'].includes(getComputedStyle(c).borderLeftColor));
+      const ok = cards().every(c => ['rgb(217, 58, 43)', 'rgb(164, 82, 14)'].includes(getComputedStyle(c).borderLeftColor));
       assert(cards().length && ok, 'แท็บเตือนภัยด่วนมีข่าวระดับต่ำปน'); await feedTab('ทั้งหมด');
     });
     await t('T11', 'บันทึกข่าว → แท็บบันทึกไว้', async () => {

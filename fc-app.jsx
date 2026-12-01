@@ -51,17 +51,72 @@ function requestToTask(q) {
 }
 const newRequestId = () => 'FC-' + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
 
+// ปุ่มเดโมลากไปวางตรงไหนก็ได้ (จำตำแหน่งไว้ในเครื่อง) · แตะเฉย ๆ = เปิดเมนู
+const FAB_KEY = 'resqlink-demo-fab';
+const FAB_EDGE = 8;
+function clampFab(p, el) {
+  const w = el ? el.offsetWidth : 88, h = el ? el.offsetHeight : 40;
+  return {
+    x: Math.min(Math.max(FAB_EDGE, p.x), window.innerWidth - w - FAB_EDGE),
+    y: Math.min(Math.max(FAB_EDGE, p.y), window.innerHeight - h - FAB_EDGE),
+  };
+}
+function useDraggableFab() {
+  const ref = useRef();
+  const drag = useRef(null);
+  const moved = useRef(false);
+  const [dragging, setDragging] = useState(false);
+  const [pos, setPos] = useState(() => { try { return JSON.parse(localStorage.getItem(FAB_KEY)) || null; } catch (e) { return null; } });
+  // ให้ปุ่มอยู่ในจอเสมอเมื่อหมุนจอหรือเปลี่ยนขนาดหน้าต่าง
+  useEffect(() => {
+    const fit = () => setPos(p => p && clampFab(p, ref.current));
+    fit();
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    const ro = window.ResizeObserver ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(document.documentElement);
+    return () => { window.removeEventListener('resize', fit); window.removeEventListener('orientationchange', fit); if (ro) ro.disconnect(); };
+  }, []);
+  const onPointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const r = ref.current.getBoundingClientRect();
+    drag.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top };
+    moved.current = false;
+    // จับ pointer ตั้งแต่กดลง เพื่อให้ปัดเร็ว ๆ แล้วนิ้วหลุดออกนอกปุ่มก็ยังลากต่อได้
+    try { ref.current.setPointerCapture(e.pointerId); } catch (err) {}
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current; if (!d || d.id !== e.pointerId) return;
+    if (!moved.current) {
+      if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6) return; // กันนิ้วสั่นตอนแตะ
+      moved.current = true; setDragging(true);
+    }
+    setPos(clampFab({ x: e.clientX - d.ox, y: e.clientY - d.oy }, ref.current));
+  };
+  const onPointerEnd = (e) => {
+    const d = drag.current; if (!d || d.id !== e.pointerId) return;
+    drag.current = null; setDragging(false);
+    if (moved.current) setPos(p => { try { localStorage.setItem(FAB_KEY, JSON.stringify(p)); } catch (err) {} return p; });
+  };
+  // หลังลากเสร็จ เบราว์เซอร์ยังส่ง click มา ให้ข้ามครั้งนั้น
+  const wasDrag = () => { const m = moved.current; moved.current = false; return m; };
+  const style = pos ? { left: pos.x, top: pos.y, right: 'auto', bottom: 'auto' } : undefined;
+  return { ref, style, dragging, wasDrag, handlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd } };
+}
+
 function DemoMenu({ screen, role, jump, setRole }) {
   const [open, setOpen] = useState(false);
+  const fab = useDraggableFab();
   const go = (s, p) => { jump(s, p); setOpen(false); };
   return (
     <>
-      <button className="demo-fab no-print" onClick={() => setOpen(true)} aria-label="เมนูเดโม"><Icon name="LayoutGrid" size={16} /> เดโม</button>
+      <button ref={fab.ref} className={'demo-fab no-print' + (fab.dragging ? ' dragging' : '')} style={fab.style} {...fab.handlers}
+        onClick={() => { if (!fab.wasDrag()) setOpen(true); }} aria-label="เมนูเดโม (ลากเพื่อย้ายตำแหน่ง)"><Icon name="LayoutGrid" size={16} /> เดโม</button>
       {open && <>
         <div className="demo-back" onClick={() => setOpen(false)} />
         <aside className="demo-drawer" aria-label="เมนูเดโม">
           <div className="row" style={{ justifyContent: 'space-between' }}>
-            <div className="row" style={{ gap: 10, color: 'var(--navy)', fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 20 }}><Logo size={34} /><span>res<span style={{ color: 'var(--orange)' }}>Q</span>link</span></div>
+            <div className="row" style={{ gap: 10, color: 'var(--navy)', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 20 }}><Logo size={34} /><span>res<span style={{ color: 'var(--orange-dk)' }}>Q</span>link</span></div>
             <button className="iconbtn ghost" onClick={() => setOpen(false)} aria-label="ปิด"><Icon name="X" size={22} /></button>
           </div>
           <p style={{ marginTop: 6, lineHeight: 1.5 }}>ต้นแบบเว็บช่วยเหลือผู้ประสบภัยพิบัติทุกประเภท · ใช้ได้ทุกขนาดหน้าจอ</p>
@@ -272,7 +327,7 @@ function App() {
       setDonations([nd, ...donations]);
       if (d.areaId && d.given) setPledges(p => { const cur = { ...(p[d.areaId] || {}) }; Object.entries(d.given).forEach(([k, n]) => { cur[k] = (cur[k] || 0) + n; }); return { ...p, [d.areaId]: cur }; });
       reset('dtrack');
-      toast('ขอบคุณสำหรับการบริจาค! ติดตามสถานะได้ที่นี่');
+      toast('ขอบคุณสำหรับการบริจาค ติดตามสถานะได้ที่นี่');
     },
     advanceDonation: (id) => setDonations(ds => ds.map(d => d.id === id ? { ...d, status: Math.min(3, d.status + 1), result: d.status + 1 === 3 ? 'ส่งมอบให้ผู้ประสบภัย 12 ครัวเรือน' : d.result } : d)),
   };
@@ -299,7 +354,7 @@ function App() {
           <Comp key={key + JSON.stringify(params) + ':' + navId} />
         </main>
         <DemoMenu screen={screen} role={role} jump={jump} setRole={fc.setRole} />
-        {toastMsg && <div className="toast" role="status"><Icon name="CircleCheck" size={22} color="#7EE2B0" />{toastMsg}</div>}
+        {toastMsg && <div className="toast" role="status"><Icon name="CircleCheck" size={20} color="var(--ok-on-dark)" />{toastMsg}</div>}
       </div>
     </FCContext.Provider>
   );

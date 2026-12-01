@@ -120,10 +120,10 @@ function GuideArt({ step, hazard, large }) {
         <path d={`M${fx + 52} ${G - 30} L${fx + 60} ${G}`} stroke="#6D4C41" strokeWidth="3" strokeLinecap="round" />
       </g>}
       {pose === 'help' && prop === 'bed' && <g><Prop type="bed" x={px} g={G} /><circle cx={px - 29} cy={G - 44} r="8" fill={SKIN} /><rect x={px - 20} y={G - 44} width="56" height="16" rx="6" fill="#B39DDB" /></g>}
-      <Figure pose={pose} x={fx} y={G} accent={h.color} />
+      <Figure pose={pose} x={fx} y={G} accent={h.art || h.color} />
       {prop === 'table' && <Prop type="table" x={px} g={G} />}
       {sc.front}
-      <circle cx="290" cy="30" r={large ? 22 : 20} fill={h.color} stroke="#fff" strokeWidth="3" />
+      <circle cx="290" cy="30" r={large ? 22 : 20} fill={h.art || h.color} stroke="#fff" strokeWidth="3" />
       <SvgIcon name={icon} x={290 - 11} y={30 - 11} size={22} />
     </svg>
   );
@@ -136,7 +136,7 @@ function GuideStepCard({ step, n, hazard, compact }) {
       <GuideArt step={step} hazard={hazard} />
       <div>
         <div className="row" style={{ gap: 10, alignItems: 'flex-start' }}>
-          <span className="num" style={{ background: h.color }}>{n}</span>
+          <span className="num" style={{ background: 'var(--navy)' }}>{n}</span>
           <h3 style={{ paddingTop: 3 }}>{step[0]}</h3>
         </div>
         <p>{step[1]}</p>
@@ -154,7 +154,7 @@ function GuideQuickRow() {
         return (
           <button key={a.hazard} className="card" style={{ flex: 'none', width: 196, padding: 10, textAlign: 'left' }} onClick={() => fc.go('guide', { h: a.hazard, phase: 'during' })}>
             <GuideArt step={g.phases.during[0]} hazard={a.hazard} />
-            <b style={{ display: 'block', fontFamily: 'var(--f-head)', fontSize: 15, marginTop: 8, color: h.color }}>{h.short}</b>
+            <b style={{ display: 'block', fontFamily: 'var(--f-head)', fontSize: 16, fontWeight: 500, marginTop: 8, color: 'var(--ink)' }}>{h.short}</b>
             <span style={{ fontSize: 14, color: 'var(--ink-2)', lineHeight: 1.35, display: 'block' }}>{g.phases.during[0][0]}</span>
           </button>
         );
@@ -177,10 +177,10 @@ function GuideCard({ k }) {
         <HazardIcon type={k} size={38} iconSize={20} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <h3 style={{ fontSize: 17 }}>{h.label}</h3>
-          <p style={{ fontSize: 14.5, color: 'var(--ink-2)', lineHeight: 1.45, marginTop: 2 }}>{g.summary}</p>
+          <p style={{ fontSize: 14, color: 'var(--ink-2)', lineHeight: 1.45, marginTop: 2 }}>{g.summary}</p>
         </div>
       </div>
-      <div className="row" style={{ justifyContent: 'space-between', fontSize: 13.5 }}>
+      <div className="row" style={{ justifyContent: 'space-between', fontSize: 14 }}>
         <span className="muted">{steps} ขั้นตอน · มีภาพประกอบ</span>
         <span className="chip chip-red" style={{ height: 24 }}><Icon name="Phone" size={12} />{h.hotline[0]}</span>
       </div>
@@ -204,7 +204,7 @@ function GuideScreen() {
         </>}
         <div className="sec-h"><h3>{q ? 'ผลการค้นหา' : 'ภัยพิบัติทั้งหมด'}</h3><span className="muted" style={{ fontSize: 14 }}>{all.length} ภัย</span></div>
         <div className="grid-auto">{all.filter(k => q || !active.includes(k)).map(k => <GuideCard key={k} k={k} />)}</div>
-        <p className="muted" style={{ fontSize: 13.5, textAlign: 'center', margin: '20px 0' }}>ข้อมูลเบื้องต้นจากแนวปฏิบัติของ ปภ. กรมอุตุนิยมวิทยา และกรมควบคุมโรค · โปรดปฏิบัติตามคำสั่งเจ้าหน้าที่ในพื้นที่</p>
+        <p className="muted" style={{ fontSize: 14, textAlign: 'center', margin: '20px 0' }}>ข้อมูลเบื้องต้นจากแนวปฏิบัติของ ปภ. กรมอุตุนิยมวิทยา และกรมควบคุมโรค · โปรดปฏิบัติตามคำสั่งเจ้าหน้าที่ในพื้นที่</p>
       </div>
     </div>
   );
@@ -226,13 +226,13 @@ function GuideDetailScreen() {
     <div className="screen">
       <AppHeader title={'คู่มือ' + h.label} sub={g.summary} back right={<button className="iconbtn no-print" onClick={() => fc.share('คู่มือรับมือ' + h.label, g.summary)} aria-label="แชร์"><Icon name="Share2" size={20} color="var(--navy)" /></button>} />
       <div className="scroll pad">
-        <div className="card no-print" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', background: h.color, color: '#fff', boxShadow: 'none' }}>
-          <HazardIcon type={k} size={48} iconSize={26} solid />
+        <div className="card no-print" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', background: 'var(--navy)', color: '#fff', boxShadow: 'none' }}>
+          <span style={{ width: 48, height: 48, borderRadius: 12, background: 'rgba(255,255,255,.12)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={h.icon} size={24} stroke={1.75} /></span>
           <div style={{ flex: '1 1 200px' }}>
             <b style={{ fontFamily: 'var(--f-head)', fontSize: 18 }}>เหตุฉุกเฉิน? โทรทันที</b>
-            <p style={{ fontSize: 14, opacity: .9 }}>{h.hotline[1]} {h.hotline[0]} · {h.alt[1]} {h.alt[0]}</p>
+            <p style={{ fontSize: 14, opacity: .8 }}>{h.hotline[1]} <span className="tel">{h.hotline[0]}</span> · {h.alt[1]} <span className="tel">{h.alt[0]}</span></p>
           </div>
-          <a className="btn btn-sm" href={'tel:' + h.hotline[0]} style={{ background: '#fff', color: h.color }}><Icon name="Phone" size={18} /> {h.hotline[0]}</a>
+          <a className="btn btn-sm" href={'tel:' + h.hotline[0]} style={{ background: '#fff', color: 'var(--navy)' }}><Icon name="Phone" size={18} /> <span className="tel">{h.hotline[0]}</span></a>
           {fc.role === 'victim' && <button className="btn btn-sm" onClick={() => fc.go('sos')} style={{ background: 'var(--red)', color: '#fff' }}><Icon name="Siren" size={18} /> SOS</button>}
         </div>
 
@@ -251,10 +251,10 @@ function GuideDetailScreen() {
           <div className="gfocus fade-in no-print" key={phase + idx} style={{ marginTop: 16 }}>
             <GuideArt step={steps[idx]} hazard={k} large />
             <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
-              <span className="num" style={{ width: 40, height: 40, borderRadius: '50%', background: h.color, color: '#fff', display: 'grid', placeItems: 'center', fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 18, flex: 'none' }}>{idx + 1}</span>
+              <span className="num" style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--navy)', color: '#fff', display: 'grid', placeItems: 'center', fontFamily: 'var(--f-head)', fontWeight: 500, fontSize: 18, flex: 'none' }}>{idx + 1}</span>
               <div><h2>{steps[idx][0]}</h2><p style={{ marginTop: 8 }}>{steps[idx][1]}</p></div>
             </div>
-            <div className="steps">{steps.map((_, i) => <i key={i} style={{ background: i <= idx ? h.color : undefined, cursor: 'pointer' }} onClick={() => setIdx(i)} />)}</div>
+            <div className="steps nav" role="group" aria-label="เลือกขั้นตอน">{steps.map((s, i) => <button key={i} className={i <= idx ? 'done' : ''} aria-current={i === idx ? 'step' : undefined} aria-label={'ขั้นที่ ' + (i + 1) + ': ' + s[0]} onClick={() => setIdx(i)}><i /></button>)}</div>
             <div className="row" style={{ gap: 10 }}>
               <button className="btn btn-outline" style={{ flex: 1 }} disabled={idx === 0} onClick={() => setIdx(idx - 1)}><Icon name="ChevronLeft" size={22} /> ก่อนหน้า</button>
               {idx < steps.length - 1
@@ -282,7 +282,7 @@ function GuideDetailScreen() {
               {g.dont.map((d, i) => (
                 <div key={i} className="list-i">
                   <span className="li-ic" style={{ background: 'var(--red-soft)', color: 'var(--red)', position: 'relative' }}><Icon name="X" size={22} stroke={3} /></span>
-                  <span style={{ flex: 1, fontSize: 16.5, lineHeight: 1.45 }}>{d}</span>
+                  <span style={{ flex: 1, fontSize: 16, lineHeight: 1.45 }}>{d}</span>
                 </div>
               ))}
             </div>
@@ -303,7 +303,7 @@ function GuideDetailScreen() {
           <button className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={() => window.print()}><Icon name="Printer" size={18} /> พิมพ์ / บันทึก PDF</button>
           <button className="btn btn-soft btn-sm" style={{ flex: 1 }} onClick={() => fc.go('feed')}><Icon name="Newspaper" size={18} /> ข่าว{h.short}ล่าสุด</button>
         </div>
-        <p className="muted" style={{ fontSize: 13.5, textAlign: 'center', margin: '18px 0 24px' }}>ข้อมูลเบื้องต้น · โปรดปฏิบัติตามคำสั่งเจ้าหน้าที่ในพื้นที่</p>
+        <p className="muted" style={{ fontSize: 14, textAlign: 'center', margin: '18px 0 24px' }}>ข้อมูลเบื้องต้น · โปรดปฏิบัติตามคำสั่งเจ้าหน้าที่ในพื้นที่</p>
       </div>
     </div>
   );

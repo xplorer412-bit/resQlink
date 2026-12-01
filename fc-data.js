@@ -33,6 +33,12 @@ window.FC_DATA = (function () {
     other:   { label: 'อื่น ๆ', short: 'อื่น ๆ', icon: 'CircleHelp', color: '#5B7083' },
   };
 
+  // สีของภัยเก็บไว้ใช้เฉพาะในภาพประกอบคู่มือ (art) ส่วนหน้าจอใช้สีกลางสีเดียว
+  // เพื่อให้สีแดงมีความหมายเฉพาะ SOS และความเร่งด่วนเท่านั้น
+  const NEUTRAL = '#4A5D6E';
+  Object.values(HAZARDS).forEach(h => { h.art = h.color; h.color = NEUTRAL; });
+  Object.values(NEEDS).forEach(n => { n.color = NEUTRAL; });
+
   // สถานการณ์ปัจจุบันต่อภัย (การ์ดสรุปบนฟีด)
   const SITUATION = {
     flood:     { place: 'อ.บางบาล จ.อยุธยา', label: 'ระดับน้ำ', value: '1.8 ม.', delta: '▲ 30 ซม. / 24 ชม.', level: 'วิกฤต' },
@@ -195,7 +201,7 @@ window.FC_DATA = (function () {
 
   // ข่าวที่จะเข้ามาแบบสด (จำลอง)
   const feedQueue = [
-    { id: 'L-1', hazard: 'flood', kind: 'alert', level: 'red', title: 'ด่วน! คันกั้นน้ำ ต.บางหลวง รั่ว น้ำทะลักเข้าหมู่บ้าน', body: 'ให้ประชาชนหมู่ 3–5 อพยพขึ้นที่สูงทันที เรือกู้ภัยกำลังเข้าพื้นที่', area: 'อ.บางบาล จ.อยุธยา', src: 'ปภ.', verified: true },
+    { id: 'L-1', hazard: 'flood', kind: 'alert', level: 'red', title: 'ด่วน: คันกั้นน้ำ ต.บางหลวง รั่ว น้ำทะลักเข้าหมู่บ้าน', body: 'ให้ประชาชนหมู่ 3–5 อพยพขึ้นที่สูงทันที เรือกู้ภัยกำลังเข้าพื้นที่', area: 'อ.บางบาล จ.อยุธยา', src: 'ปภ.', verified: true },
     { id: 'L-2', hazard: 'haze', kind: 'update', level: 'orange', title: 'ค่าฝุ่นเชียงใหม่พุ่งแตะ AQI 210', body: 'ขอให้ทำงานจากบ้านหากทำได้ โรงเรียน 34 แห่งประกาศหยุดเรียน', area: 'จ.เชียงใหม่', src: 'กรมควบคุมมลพิษ', verified: true, stats: [['AQI', '210']] },
     { id: 'L-3', hazard: 'flood', kind: 'shelter', level: 'info', title: 'ศูนย์พักพิงวัดสะแกรับเพิ่มอีก 120 คน', body: 'มีรถรับส่งจากปากซอยทุก 30 นาที', area: 'อ.บางบาล จ.อยุธยา', src: 'อำเภอบางบาล', verified: true },
     { id: 'L-4', hazard: 'quake', kind: 'alert', level: 'orange', title: 'แผ่นดินไหวตาม (aftershock) ขนาด 3.8', body: 'หลีกเลี่ยงการเข้าอาคารที่มีรอยร้าว เตรียมพร้อมหมอบ ป้อง เกาะ', area: 'อ.แม่ลาว จ.เชียงราย', src: 'กองเฝ้าระวังแผ่นดินไหว', verified: true, stats: [['ขนาด', 'M 3.8']] },

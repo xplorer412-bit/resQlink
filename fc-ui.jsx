@@ -23,7 +23,7 @@ function timeAgo(at) {
   return Math.floor(m / 1440) + ' วันที่แล้ว';
 }
 
-function Icon({ name, size = 24, color = 'currentColor', stroke = 2, style }) {
+function Icon({ name, size = 24, color = 'currentColor', stroke = 1.75, style }) {
   const lib = window.lucide && window.lucide.icons;
   let node = lib && (lib[name] || lib.Circle);
   if (!node) return <span style={{ width: size, height: size, display: 'inline-block', flex: 'none', ...style }} />;
@@ -109,7 +109,7 @@ function AppNav() {
     <nav className="appnav" aria-label="เมนูหลัก">
       <div className="an-brand">
         <Logo size={38} />
-        <span className="an-name"><span>res<span style={{ color: 'var(--orange)' }}>Q</span>link</span><small>{roleName}</small></span>
+        <span className="an-name"><span>res<span style={{ color: 'var(--orange-dk)' }}>Q</span>link</span><small>{roleName}</small></span>
       </div>
       {fc.role === 'victim' && (
         <button className="an-sos" onClick={() => fc.go('sos')}>
@@ -125,7 +125,7 @@ function AppNav() {
         ) : (
           <button key={it.id} className={'an-i' + (cur === it.id ? ' on' : '') + (it.extra ? ' extra' : '')} onClick={() => fc.tab(it.id)} aria-current={cur === it.id ? 'page' : undefined}>
             <span className="ni">
-              <Icon name={it.icon} size={23} stroke={cur === it.id ? 2.4 : 2} />
+              <Icon name={it.icon} size={22} stroke={cur === it.id ? 2 : 1.75} />
               {it.id === 'feed' && fc.newFeed > 0 && <span className="badge">{fc.newFeed}</span>}
               {it.id === 'tasks' && fc.newSOS > 0 && <span className="badge">{fc.newSOS}</span>}
               {it.id === 'center' && fc.liveSOS.length > 0 && <span className="badge">{fc.liveSOS.length}</span>}
@@ -138,7 +138,7 @@ function AppNav() {
         <p>สายด่วนฉุกเฉิน</p>
         <div className="an-hot">
           {[['1784', 'ปภ.'], ['1669', 'การแพทย์'], ['199', 'ดับเพลิง'], ['191', 'ตำรวจ']].map(([n, l]) => (
-            <a key={n} href={'tel:' + n}><b>{n}</b><span>{l}</span></a>
+            <a key={n} href={'tel:' + n}><b className="tel">{n}</b><span>{l}</span></a>
           ))}
         </div>
       </div>
@@ -162,8 +162,8 @@ function BottomNav() { return null; }
 function NeedIcon({ type, size = 46, iconSize = 24 }) {
   const n = FC_DATA.NEEDS[type] || FC_DATA.NEEDS.other;
   return (
-    <span style={{ width: size, height: size, borderRadius: size * 0.3, background: n.color + '1F', color: n.color, display: 'grid', placeItems: 'center', flex: 'none' }}>
-      <Icon name={n.icon} size={iconSize} stroke={2.2} />
+    <span style={{ width: size, height: size, borderRadius: Math.max(8, Math.round(size * 0.25 / 4) * 4), background: 'var(--raise)', color: 'var(--ink-2)', display: 'grid', placeItems: 'center', flex: 'none' }}>
+      <Icon name={n.icon} size={iconSize} />
     </span>
   );
 }
@@ -171,15 +171,15 @@ function NeedIcon({ type, size = 46, iconSize = 24 }) {
 function HazardIcon({ type, size = 46, iconSize = 24, solid }) {
   const h = FC_DATA.HAZARDS[type] || FC_DATA.HAZARDS.other;
   return (
-    <span style={{ width: size, height: size, borderRadius: size * 0.3, background: solid ? h.color : h.color + '1F', color: solid ? '#fff' : h.color, display: 'grid', placeItems: 'center', flex: 'none' }}>
-      <Icon name={h.icon} size={iconSize} stroke={2.2} />
+    <span style={{ width: size, height: size, borderRadius: Math.max(8, Math.round(size * 0.25 / 4) * 4), background: solid ? 'var(--navy)' : 'var(--raise)', color: solid ? '#fff' : 'var(--ink-2)', display: 'grid', placeItems: 'center', flex: 'none' }}>
+      <Icon name={h.icon} size={iconSize} />
     </span>
   );
 }
 
 function HazardChip({ type, full }) {
   const h = FC_DATA.HAZARDS[type] || FC_DATA.HAZARDS.other;
-  return <span className="chip" style={{ background: h.color + '1A', color: h.color }}><Icon name={h.icon} size={14} stroke={2.4} />{full ? h.label : h.short}</span>;
+  return <span className="chip chip-gray"><Icon name={h.icon} size={14} />{full ? h.label : h.short}</span>;
 }
 
 // แถวฟิลเตอร์ภัย: value = 'all' หรือ key ภัย
@@ -193,8 +193,8 @@ function HazardFilter({ value, onChange, options, style, shadow }) {
         const on = value === k;
         return (
           <button key={k} className={'fchip' + (on ? ' on' : '')} onClick={() => onChange(k)}
-            style={{ ...(shadow ? { boxShadow: 'var(--shadow)' } : {}), ...(on ? { background: h.color, borderColor: h.color } : {}) }}>
-            <Icon name={h.icon} size={16} color={on ? '#fff' : h.color} />{h.short}
+            style={shadow ? { boxShadow: 'var(--shadow)' } : undefined}>
+            <Icon name={h.icon} size={16} color={on ? '#fff' : 'var(--ink-3)'} />{h.short}
           </button>
         );
       })}
@@ -202,24 +202,23 @@ function HazardFilter({ value, onChange, options, style, shadow }) {
   );
 }
 
-// พื้นที่ภัยบนแผนที่ (วงสีตามประเภทภัย)
+// พื้นที่ภัยบนแผนที่: วงประแบบแผนที่กระดาษ ทึบขึ้นเมื่อด่วนมาก
 function MapZones({ items, scale = 1 }) {
-  return items.map(r => {
-    const c = (FC_DATA.HAZARDS[r.hazard] || FC_DATA.HAZARDS.other).color;
-    return <div key={'z' + r.id} className="zone" style={{ left: r.x + '%', top: r.y + '%', width: 170 * scale, height: 140 * scale, background: `radial-gradient(closest-side, ${c}66, ${c}22 70%, transparent)` }} />;
-  });
+  return items.map(r => (
+    <div key={'z' + r.id} className={'zone' + (r.urgency === 'high' ? ' hot' : '')} style={{ left: r.x + '%', top: r.y + '%', width: 96 * scale, height: 80 * scale }} />
+  ));
 }
 
 function HotlineButton({ hazard, className = 'btn btn-outline btn-sm', style, alt }) {
   const h = FC_DATA.HAZARDS[hazard] || FC_DATA.HAZARDS.other;
   const [n, l] = alt ? h.alt : h.hotline;
-  return <a className={className} style={style} href={'tel:' + n}><Icon name="Phone" size={20} /> โทร {n} <span className="hide-xs" style={{ fontWeight: 500 }}>{l}</span></a>;
+  return <a className={className} style={style} href={'tel:' + n}><Icon name="Phone" size={20} /> โทร <span className="tel">{n}</span> <span className="hide-xs" style={{ fontWeight: 400 }}>{l}</span></a>;
 }
 
 const URGENCY = {
   high: { label: 'ด่วนมาก', cls: 'chip-red', color: 'var(--red)' },
   med: { label: 'ด่วน', cls: 'chip-orange', color: 'var(--orange)' },
-  low: { label: 'ปกติ', cls: 'chip-sky', color: 'var(--sky)' },
+  low: { label: 'ปกติ', cls: 'chip-gray', color: 'var(--ink-3)' },
 };
 
 function UrgencyChip({ u }) {
@@ -227,16 +226,35 @@ function UrgencyChip({ u }) {
   return <span className={'chip ' + m.cls}><span className="d" />{m.label}</span>;
 }
 
-function Sheet({ onClose, children }) {
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function Sheet({ onClose, children, label }) {
+  const ref = useRef();
+  const closeRef = useRef(onClose); closeRef.current = onClose;
   useEffect(() => {
-    const k = (e) => e.key === 'Escape' && onClose();
+    // ย้ายโฟกัสเข้าแผ่น · วน Tab อยู่ในแผ่น · คืนโฟกัสเดิมเมื่อปิด
+    const prev = document.activeElement;
+    const box = ref.current;
+    const items = () => [...box.querySelectorAll(FOCUSABLE)].filter(e => e.getClientRects().length);
+    (items()[0] || box).focus({ preventScroll: true });
+    const k = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current(); return; }
+      if (e.key !== 'Tab') return;
+      const list = items(); if (!list.length) { e.preventDefault(); return; }
+      const first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !box.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    return () => {
+      window.removeEventListener('keydown', k);
+      if (prev && prev.isConnected && prev.focus) prev.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <>
       <div className="sheet-back" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true">
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={ref}>
         <div className="grab" />
         {children}
       </div>
@@ -245,8 +263,10 @@ function Sheet({ onClose, children }) {
 }
 
 function Timeline({ steps, cur }) {
+  const now = steps[Math.min(cur, steps.length - 1)];
   return (
     <div className="tl">
+      <p className="sr-only" aria-live="polite">{now ? 'สถานะล่าสุด: ' + now.label : ''}</p>
       {steps.map((s, i) => {
         const st = i < cur ? 'done' : i === cur ? 'cur' : 'todo';
         return (

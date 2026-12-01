@@ -8,7 +8,7 @@ function SplashScreen() {
       <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
         <Logo size={96} light />
         <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: 38, fontWeight: 700 }}>res<span style={{ color: 'var(--orange)' }}>Q</span>link</h1>
+          <h1 style={{ fontSize: 38, fontWeight: 600 }}>res<span style={{ color: 'var(--orange)' }}>Q</span>link</h1>
           <p style={{ fontSize: 18, opacity: .8, marginTop: 4 }}>ช่วยกัน ไม่ทิ้งใครไว้ข้างหลัง</p>
         </div>
         <div className="row" style={{ gap: 10, marginTop: 10, opacity: .7 }}>
@@ -24,8 +24,8 @@ function SplashScreen() {
 
 const ONBOARD = [
   { icon: 'Siren', color: 'var(--red)', bg: 'var(--red-soft)', title: 'ภัยอะไรก็กดปุ่มเดียว ขอความช่วยเหลือได้ทันที', body: 'น้ำท่วม ไฟไหม้ แผ่นดินไหว พายุ ฝุ่น PM2.5 และอื่น ๆ ระบบส่งตำแหน่งให้อาสาสมัครที่อยู่ใกล้ที่สุด' },
-  { icon: 'Newspaper', color: 'var(--sky)', bg: 'var(--sky-soft)', title: 'ติดตามข่าวและเตือนภัยแบบสด', body: 'เลือกติดตามเฉพาะภัยและพื้นที่ที่สนใจ พร้อมคู่มือรับมือภัยมีภาพประกอบ อ่านง่ายแม้ตอนตกใจ' },
-  { icon: 'HeartHandshake', color: 'var(--orange)', bg: 'var(--orange-soft)', title: 'อาสาและผู้บริจาค ช่วยได้ตรงจุด', body: 'เห็นจุดที่ต้องการความช่วยเหลือบนแผนที่ รู้ว่าของบริจาคไปถึงใคร และช่วยได้กี่ครอบครัว' },
+  { icon: 'Newspaper', color: 'var(--navy)', bg: 'var(--raise)', title: 'ติดตามข่าวและเตือนภัยแบบสด', body: 'เลือกติดตามเฉพาะภัยและพื้นที่ที่สนใจ พร้อมคู่มือรับมือภัยมีภาพประกอบ อ่านง่ายแม้ตอนตกใจ' },
+  { icon: 'HeartHandshake', color: 'var(--navy)', bg: 'var(--raise)', title: 'อาสาและผู้บริจาค ช่วยได้ตรงจุด', body: 'เห็นจุดที่ต้องการความช่วยเหลือบนแผนที่ รู้ว่าของบริจาคไปถึงใคร และช่วยได้กี่ครอบครัว' },
 ];
 
 function OnboardScreen() {
@@ -104,7 +104,7 @@ function LoginScreen() {
             <>
               <label className="field-l" htmlFor="phone">เบอร์โทรศัพท์</label>
               <div className="input" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{ fontWeight: 600, color: 'var(--ink-2)', flex: 'none' }}>🇹🇭 +66</span>
+                <span style={{ fontWeight: 600, color: 'var(--ink-2)', flex: 'none' }}>+66</span>
                 <span style={{ width: 1.5, height: 26, background: 'var(--line)', flex: 'none' }} />
                 <input id="phone" inputMode="numeric" autoComplete="tel" readOnly={small} placeholder="08x-xxx-xxxx"
                   value={fmtPhone(phone)} onChange={e => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
@@ -118,12 +118,12 @@ function LoginScreen() {
                 {[0, 1, 2, 3, 4, 5].map(i => <div key={i} className={i === otp.length ? 'on' : ''}>{otp[i] || ''}</div>)}
                 {!small && <input ref={otpRef} className="otp-input" inputMode="numeric" autoComplete="one-time-code" aria-label="รหัส OTP" value={otp} onChange={e => setOtpVal(e.target.value.replace(/\D/g, '').slice(0, 6))} />}
               </div>
-              <p style={{ marginTop: 14, fontSize: 15 }} className="muted">ทดลอง: กรอกตัวเลขใดก็ได้ 6 ตัว · <button style={{ color: '#2B86B5', fontWeight: 600 }} onClick={() => setOtp('')}>ส่งรหัสใหม่</button></p>
+              <p style={{ marginTop: 14, fontSize: 15 }} className="muted">ทดลอง: กรอกตัวเลขใดก็ได้ 6 ตัว · <button style={{ color: 'var(--navy)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3 }} onClick={() => setOtp('')}>ส่งรหัสใหม่</button></p>
             </>
           )}
         </div>
       </div>
-      <div style={{ padding: '12px 16px max(24px, env(safe-area-inset-bottom))', background: small ? '#E7EDF2' : 'transparent' }}>
+      <div style={{ padding: '12px 16px max(24px, env(safe-area-inset-bottom))', background: small ? 'var(--raise)' : 'transparent' }}>
         {step === 'phone' && (
           <button className="btn btn-primary" style={{ marginBottom: small ? 12 : 0 }} disabled={phone.length < 10} onClick={() => setStep('otp')}>
             รับรหัส OTP
@@ -137,8 +137,8 @@ function LoginScreen() {
 
 const ROLES = [
   { id: 'victim', icon: 'Siren', title: 'ฉันต้องการความช่วยเหลือ', sub: 'ผู้ประสบภัย · แจ้งขอความช่วยเหลือ', color: 'var(--red)', bg: 'var(--red-soft)' },
-  { id: 'volunteer', icon: 'Users', title: 'ฉันอยากไปช่วยเหลือ', sub: 'อาสาสมัคร · รับภารกิจช่วยเหลือ', color: '#2B86B5', bg: 'var(--sky-soft)' },
-  { id: 'donor', icon: 'HeartHandshake', title: 'ฉันอยากบริจาค', sub: 'ผู้บริจาค · เงินหรือสิ่งของ', color: 'var(--orange-dk)', bg: 'var(--orange-soft)' },
+  { id: 'volunteer', icon: 'Users', title: 'ฉันอยากไปช่วยเหลือ', sub: 'อาสาสมัคร · รับภารกิจช่วยเหลือ', color: 'var(--navy)', bg: 'var(--raise)' },
+  { id: 'donor', icon: 'HeartHandshake', title: 'ฉันอยากบริจาค', sub: 'ผู้บริจาค · เงินหรือสิ่งของ', color: 'var(--navy)', bg: 'var(--raise)' },
 ];
 
 function RoleScreen() {
@@ -168,7 +168,7 @@ function RoleScreen() {
         </div>
         <div className="card" style={{ marginTop: 18, background: 'var(--red-soft)', boxShadow: 'none', display: 'flex', gap: 12, alignItems: 'center' }}>
           <Icon name="Phone" size={24} color="var(--red)" />
-          <p style={{ fontSize: 15, flex: 1 }}>อันตรายถึงชีวิต? โทร <a href="tel:1784"><b>1784</b></a> (ปภ.) <a href="tel:1669"><b>1669</b></a> (การแพทย์) หรือ <a href="tel:199"><b>199</b></a> (ดับเพลิง)</p>
+          <p style={{ fontSize: 15, flex: 1 }}>อันตรายถึงชีวิต? โทร <a href="tel:1784"><b className="tel">1784</b></a> (ปภ.) <a href="tel:1669"><b className="tel">1669</b></a> (การแพทย์) หรือ <a href="tel:199"><b className="tel">199</b></a> (ดับเพลิง)</p>
         </div>
       </div>
       <div style={{ padding: '14px 16px max(28px, env(safe-area-inset-bottom))' }}>
@@ -182,7 +182,7 @@ function NotifScreen() {
   const fc = useFC();
   const list = FC_DATA.notifs[fc.role] || [];
   useEffect(() => { fc.markRead(); }, []);
-  const ic = { status: ['CircleCheck', 'var(--green)', 'var(--green-soft)'], alert: ['TriangleAlert', 'var(--red)', 'var(--red-soft)'], info: ['Info', '#2B86B5', 'var(--sky-soft)'] };
+  const ic = { status: ['CircleCheck', 'var(--green)', 'var(--green-soft)'], alert: ['TriangleAlert', 'var(--red)', 'var(--red-soft)'], info: ['Info', 'var(--ink-2)', 'var(--raise)'] };
   return (
     <div className="screen mid">
       <AppHeader title="แจ้งเตือน" back />
@@ -227,7 +227,7 @@ function ProfileScreen() {
   };
   const Row = ({ icon, bg, color, label, onClick }) => (
     <button className="list-i" onClick={onClick}>
-      <span className="li-ic" style={{ background: bg, color }}><Icon name={icon} size={22} /></span>
+      <span className="li-ic"><Icon name={icon} size={20} /></span>
       <span style={{ flex: 1, fontSize: 17, fontWeight: 500 }}>{label}</span>
       <Icon name="ChevronRight" size={22} color="var(--ink-3)" />
     </button>
@@ -239,17 +239,17 @@ function ProfileScreen() {
         <div className="two-col">
           <div>
             <div className="card" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-              <span style={{ width: 64, height: 64, borderRadius: '50%', background: role.bg, color: role.color, display: 'grid', placeItems: 'center', fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 24, flex: 'none' }}>ธ</span>
+              <span style={{ width: 64, height: 64, borderRadius: '50%', background: role.bg, color: role.color, display: 'grid', placeItems: 'center', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 24, flex: 'none' }}>ธ</span>
               <div style={{ flex: 1 }}>
                 <h3 style={{ fontSize: 20 }}>ธนา วงศ์ใหญ่</h3>
                 <p className="muted" style={{ fontSize: 15 }}>081-234-5678</p>
-                <span className="chip chip-sky" style={{ marginTop: 6 }}><Icon name={role.icon} size={14} />{roleName}</span>
+                <span className="chip chip-gray" style={{ marginTop: 8 }}><Icon name={role.icon} size={14} />{roleName}</span>
               </div>
             </div>
             <div className="card" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', textAlign: 'center', padding: '14px 8px' }}>
               {stats.map(([n, l], i) => (
                 <div key={i} style={{ borderLeft: i ? '1px solid var(--line)' : 0 }}>
-                  <div style={{ fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 24, color: 'var(--navy)' }}>{n}</div>
+                  <div className="fig" style={{ fontSize: 24, color: 'var(--ink)' }}>{n}</div>
                   <div className="muted" style={{ fontSize: 14 }}>{l}</div>
                 </div>
               ))}
@@ -259,7 +259,7 @@ function ProfileScreen() {
             <div className="card" style={{ padding: '2px 16px' }}>
               {[['big', 'Type', 'ตัวอักษรใหญ่'], ['loc', 'MapPin', 'แชร์ตำแหน่ง'], ['alert', 'BellRing', 'รับเตือนภัย']].map(([k, ic, l]) => (
                 <button key={k} className="list-i" onClick={() => toggle(k)} role="switch" aria-checked={sw[k]}>
-                  <span className="li-ic" style={{ background: 'var(--sky-soft)', color: 'var(--navy)' }}><Icon name={ic} size={22} /></span>
+                  <span className="li-ic"><Icon name={ic} size={20} /></span>
                   <span style={{ flex: 1, fontSize: 17, fontWeight: 500 }}>{l}</span>
                   <span className={'switch' + (sw[k] ? ' on' : '')} />
                 </button>
@@ -273,8 +273,8 @@ function ProfileScreen() {
               <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
                 {FC_DATA.HAZARD_KEYS.filter(k => k !== 'other').map(k => {
                   const h = FC_DATA.HAZARDS[k]; const on = fc.followHazards.includes(k);
-                  return <button key={k} className="fchip" aria-pressed={on} onClick={() => fc.toggleFollowHazard(k)} style={on ? { background: h.color, borderColor: h.color, color: '#fff' } : undefined}>
-                    <Icon name={on ? 'Check' : h.icon} size={16} color={on ? '#fff' : h.color} stroke={on ? 3 : 2} />{h.short}
+                  return <button key={k} className="fchip" aria-pressed={on} onClick={() => fc.toggleFollowHazard(k)} style={undefined}>
+                    <Icon name={on ? 'Check' : h.icon} size={16} color={on ? '#fff' : 'var(--ink-3)'} stroke={on ? 2.25 : 1.75} />{h.short}
                   </button>;
                 })}
               </div>
@@ -288,7 +288,7 @@ function ProfileScreen() {
               <Row icon="Repeat" bg="var(--orange-soft)" color="var(--orange-dk)" label="เปลี่ยนประเภทผู้ใช้" onClick={() => fc.reset('role')} />
               <Row icon="Contact" bg="var(--red-soft)" color="var(--red)" label="ผู้ติดต่อฉุกเฉิน" onClick={() => fc.toast('ผู้ติดต่อฉุกเฉิน: ลูกสาว 089-xxx-1122')} />
               <button className="list-i" onClick={() => fc.reset('login')}>
-                <span className="li-ic" style={{ background: '#EEF2F5', color: 'var(--ink-2)' }}><Icon name="LogOut" size={22} /></span>
+                <span className="li-ic"><Icon name="LogOut" size={20} /></span>
                 <span style={{ flex: 1, fontSize: 17, fontWeight: 500 }}>ออกจากระบบ</span>
               </button>
             </div>

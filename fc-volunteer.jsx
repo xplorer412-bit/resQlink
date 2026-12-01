@@ -13,7 +13,7 @@ const hazardsOf = (list) => FC_DATA.HAZARD_KEYS.filter(k => list.some(r => r.haz
 
 function TaskCard({ r, onClick }) {
   return (
-    <button className="card" style={{ width: '100%', textAlign: 'left', display: 'block', ...(r.isMine ? { border: '2.5px solid var(--red)', background: '#FFF8F7' } : {}) }} onClick={onClick}>
+    <button className="card" style={{ width: '100%', textAlign: 'left', display: 'block', ...(r.isMine ? { border: '2.5px solid var(--red)', background: 'var(--red-tint)' } : {}) }} onClick={onClick}>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
         <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}><UrgencyChip u={r.urgency} /><HazardChip type={r.hazard} />{r.isMine && <span className="chip chip-navy"><Icon name="Siren" size={14} />SOS ใหม่</span>}</span>
         <span className="muted" style={{ fontSize: 14 }}>{r.mins < 1 ? 'เมื่อสักครู่' : r.mins + ' นาทีที่แล้ว'}</span>
@@ -31,7 +31,7 @@ function TaskCard({ r, onClick }) {
       </div>
       <div className="row" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--line)', justifyContent: 'space-between' }}>
         <span className="row" style={{ gap: 6, fontWeight: 600, color: 'var(--navy)' }}><Icon name="Navigation" size={18} /> ห่าง {r.dist} กม.</span>
-        <span className="row" style={{ gap: 4, color: '#2B86B5', fontWeight: 600, fontFamily: 'var(--f-head)' }}>ดูรายละเอียด <Icon name="ChevronRight" size={18} /></span>
+        <span className="row" style={{ gap: 4, color: 'var(--link)', fontWeight: 600, fontFamily: 'var(--f-head)' }}>ดูรายละเอียด <Icon name="ChevronRight" size={18} /></span>
       </div>
     </button>
   );
@@ -43,8 +43,8 @@ function ActiveMissionBanner() {
   if (!m || m.step >= 3) return null;
   const r = fc.findRequest(m.id);
   return (
-    <button onClick={() => fc.go('mission')} style={{ width: '100%', textAlign: 'left', background: 'var(--orange)', color: '#fff', borderRadius: 18, padding: 14, display: 'flex', gap: 12, alignItems: 'center', boxShadow: '0 6px 16px rgba(255,159,67,.35)', marginBottom: 12 }}>
-      <span style={{ width: 46, height: 46, borderRadius: 14, background: 'rgba(255,255,255,.22)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={MISSION_STEPS[m.step].icon} size={24} /></span>
+    <button onClick={() => fc.go('mission')} style={{ width: '100%', textAlign: 'left', background: 'var(--navy)', color: '#fff', borderRadius: 16, padding: 16, display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+      <span style={{ width: 44, height: 44, borderRadius: 8, background: 'var(--orange)', color: 'var(--navy-2)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={MISSION_STEPS[m.step].icon} size={24} /></span>
       <span style={{ flex: 1 }}>
         <span style={{ fontSize: 14, opacity: .9, display: 'block' }}>ภารกิจที่กำลังทำ · {MISSION_STEPS[m.step].label}</span>
         <b style={{ fontFamily: 'var(--f-head)', fontSize: 17 }}>{r.name}</b>
@@ -59,7 +59,7 @@ function Pin({ r, sel, onClick, small }) {
   const h = FC_DATA.HAZARDS[r.hazard];
   return (
     <button className={'pin' + (sel ? ' sel' : '')} style={{ left: r.x + '%', top: r.y + '%', zIndex: sel ? 5 : 1 }} onClick={onClick} aria-label={h.short + ' · ' + r.name}>
-      {r.isMine && <span className="chip chip-red" style={{ height: 22, fontSize: 11.5, marginBottom: 4, boxShadow: 'var(--shadow)', border: '2px solid #fff' }}>SOS ใหม่</span>}
+      {r.isMine && <span className="chip chip-red" style={{ height: 22, fontSize: 12, marginBottom: 4, boxShadow: 'var(--shadow)', border: '2px solid #fff' }}>SOS ใหม่</span>}
       <span className="pb" style={{ background: c, width: small ? 30 : undefined, height: small ? 30 : undefined }}><Icon name={h.icon} size={sel ? 22 : small ? 14 : 18} color="#fff" /></span>
     </button>
   );
@@ -72,7 +72,7 @@ function VolunteerHome() {
   const urgent = open.filter(r => r.urgency === 'high' && !r.isMine);
   return (
     <div className="screen">
-      <AppHeader title="สวัสดี อาสาธนา" sub={<span className="row" style={{ gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: fc.online ? 'var(--green)' : 'var(--ink-3)' }} />{fc.online ? 'พร้อมรับงาน' : 'พักอยู่'} · <SyncBadge /></span>} right={<BellButton />} />
+      <AppHeader title="ภารกิจใกล้คุณ" sub={<span className="row" style={{ gap: 6 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: fc.online ? 'var(--green)' : 'var(--ink-3)' }} />{fc.online ? 'พร้อมรับงาน' : 'พักอยู่'} · <SyncBadge /></span>} right={<BellButton />} />
       <div className="scroll pad">
         <ActiveMissionBanner />
         {fresh.length > 0 && (
@@ -91,17 +91,17 @@ function VolunteerHome() {
               <button className={'switch' + (fc.online ? ' on' : '')} style={{ transform: 'scale(1.15)' }} onClick={() => fc.setOnline(!fc.online)} role="switch" aria-checked={fc.online} aria-label="สลับสถานะ" />
             </div>
             <div className="stat-grid" style={{ marginTop: 12 }}>
-              {[[open.length, 'คำร้องรอ', 'var(--navy)'], [urgent.length, 'ด่วนมาก', 'var(--red)'], [hazardsOf(open).length, 'ประเภทภัย', 'var(--orange-dk)'], [24 + fc.extraHistory.length, 'ทำแล้ว', 'var(--green)']].map(([n, l, c], i) => (
-                <div key={i} className="card" style={{ padding: '12px 10px', textAlign: 'center' }}>
-                  <div style={{ fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 28, color: c }}>{n}</div>
+              {[[open.length, 'คำร้องรอ', 'var(--ink)'], [urgent.length, 'ด่วนมาก', 'var(--red-dk)'], [hazardsOf(open).length, 'ประเภทภัย', 'var(--ink)'], [24 + fc.extraHistory.length, 'ทำแล้ว', 'var(--ink)']].map(([n, l, c], i) => (
+                <div key={i} className="card stat">
                   <div className="muted" style={{ fontSize: 14 }}>{l}</div>
+                  <div className="stat-n" style={{ color: c }}>{n}</div>
                 </div>
               ))}
             </div>
             <button className="card" onClick={() => fc.tab('map')} style={{ width: '100%', marginTop: 12, padding: 0, overflow: 'hidden', textAlign: 'left' }}>
               <div className="map" style={{ height: 'clamp(150px, 26vw, 260px)' }}>
                 <MapZones items={open} />
-                {open.map(r => <span key={r.id} style={{ position: 'absolute', left: r.x + '%', top: r.y + '%', width: 16, height: 16, borderRadius: '50%', background: URGENCY[r.urgency].color, border: '3px solid #fff', transform: 'translate(-50%,-50%)' }} />)}
+                {open.map(r => <span key={r.id} style={{ position: 'absolute', left: r.x + '%', top: r.y + '%', width: 16, height: 16, borderRadius: '50%', background: URGENCY[r.urgency].color, border: '3px solid #fff', boxShadow: '0 1px 3px rgba(20,36,51,.3)', transform: 'translate(-50%,-50%)' }} />)}
                 <div className="me-dot" style={{ left: '46%', top: '44%' }} />
               </div>
               <div className="row" style={{ padding: '12px 16px', justifyContent: 'space-between' }}>
@@ -147,7 +147,7 @@ function MapScreen() {
   );
   const Legend = () => (
     <span className="row" style={{ gap: 10, fontSize: 13 }}>
-      {[['var(--red)', 'ด่วนมาก'], ['var(--orange)', 'ด่วน'], ['var(--sky)', 'ปกติ']].map(([c, l]) => <span key={l} className="row" style={{ gap: 4 }}><i style={{ width: 10, height: 10, borderRadius: '50%', background: c }} />{l}</span>)}
+      {[['var(--red)', 'ด่วนมาก'], ['var(--orange)', 'ด่วน'], ['var(--ink-3)', 'ปกติ']].map(([c, l]) => <span key={l} className="row" style={{ gap: 4 }}><i style={{ width: 10, height: 10, borderRadius: '50%', background: c }} />{l}</span>)}
     </span>
   );
   return (
@@ -190,7 +190,7 @@ function MapScreen() {
                 <HazardIcon type={r.hazard} size={40} iconSize={20} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ fontFamily: 'var(--f-head)', fontSize: 15, display: 'block' }}>{needTitle(r)} · {r.people} คน</b>
-                  <span className="muted" style={{ fontSize: 13.5 }}>{r.area.split(' ').slice(1).join(' ')} · {r.dist} กม.</span>
+                  <span className="muted" style={{ fontSize: 14 }}>{r.area.split(' ').slice(1).join(' ')} · {r.dist} กม.</span>
                 </span>
                 <i style={{ width: 10, height: 10, borderRadius: '50%', background: URGENCY[r.urgency].color, flex: 'none' }} />
               </button>
@@ -278,7 +278,7 @@ function TaskDetailScreen() {
               <ul style={{ margin: '8px 0 0', paddingLeft: 22, fontSize: 15, lineHeight: 1.6, color: 'var(--ink-2)' }}>
                 {g.dont.map((d, i) => <li key={i}>{d}</li>)}
               </ul>
-              <button style={{ marginTop: 8, color: '#B9600F', fontWeight: 600, fontFamily: 'var(--f-head)' }} onClick={() => fc.go('guide', { h: r.hazard, phase: 'during' })}>อ่านคู่มือ{h.short} →</button>
+              <button style={{ marginTop: 8, color: 'var(--orange-dk)', fontWeight: 600, fontFamily: 'var(--f-head)' }} onClick={() => fc.go('guide', { h: r.hazard, phase: 'during' })}>อ่านคู่มือ{h.short} →</button>
             </div>
           </div>
         </div>
@@ -309,7 +309,7 @@ function MissionScreen() {
   if (m.step >= 3) return (
     <div className="screen narrow" style={{ background: '#fff', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 30 }}>
       <div style={{ width: 120, height: 120, borderRadius: '50%', background: 'var(--green-soft)', display: 'grid', placeItems: 'center' }}><Icon name="CircleCheck" size={64} color="var(--green)" /></div>
-      <h1 style={{ fontSize: 28, marginTop: 24, color: 'var(--navy)' }}>ภารกิจสำเร็จ!</h1>
+      <h1 style={{ fontSize: 28, marginTop: 24, color: 'var(--navy)' }}>ภารกิจสำเร็จ</h1>
       <p style={{ fontSize: 18, color: 'var(--ink-2)', marginTop: 8 }}>คุณช่วยเหลือ {r.people} คน วันนี้<br />ขอบคุณที่เป็นส่วนหนึ่ง</p>
       <div className="center-col" style={{ marginTop: 30, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button className="btn btn-primary" onClick={() => { fc.clearMission(); fc.tab('tasks'); }}>รับภารกิจต่อไป</button>
@@ -325,7 +325,7 @@ function MissionScreen() {
         <div className="card" style={{ background: 'var(--navy)', color: '#fff' }}>
           <p style={{ fontSize: 14, opacity: .8 }}>สถานะตอนนี้</p>
           <h2 style={{ fontSize: 24 }}>{MISSION_STEPS[m.step].label}</h2>
-          <div className="steps" style={{ marginTop: 12 }}>{[0, 1, 2, 3].map(i => <i key={i} style={{ background: i <= m.step ? 'var(--orange)' : 'rgba(255,255,255,.2)' }} />)}</div>
+          <div className="steps" style={{ marginTop: 12 }}>{[0, 1, 2, 3].map(i => <i key={i} style={{ background: i <= m.step ? 'var(--orange)' : 'var(--on-dark-2)' }} />)}</div>
         </div>
         <div className="card" style={{ marginTop: 12 }}>
           <div className="row" style={{ gap: 12 }}>
@@ -346,7 +346,7 @@ function MissionScreen() {
       </div>
 
       {report && (
-        <Sheet onClose={() => setReport(false)}>
+        <Sheet onClose={() => setReport(false)} label="รายงานผลการช่วยเหลือ">
           <h2 style={{ fontSize: 22 }}>รายงานผลการช่วยเหลือ</h2>
           <p className="muted" style={{ fontSize: 15, marginTop: 4 }}>ใช้เวลาไม่ถึง 30 วินาที</p>
           <label className="field-l" style={{ marginTop: 18 }}>ช่วยเหลือได้กี่คน?</label>
@@ -376,8 +376,8 @@ function HistoryScreen() {
       <div className="scroll pad">
         <div className="card" style={{ background: 'var(--navy)', color: '#fff', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', textAlign: 'center', padding: '16px 8px' }}>
           {[[24 + fc.extraHistory.length, 'ภารกิจ'], [86 + fc.extraHistory.reduce((s, h) => s + h.people, 0), 'คนที่ช่วย'], ['38', 'ชั่วโมง']].map(([n, l], i) => (
-            <div key={i} style={{ borderLeft: i ? '1px solid rgba(255,255,255,.15)' : 0 }}>
-              <div style={{ fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 28 }}>{n}</div>
+            <div key={i} style={{ borderLeft: i ? '1px solid var(--on-dark-1)' : 0 }}>
+              <div style={{ fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 28 }}>{n}</div>
               <div style={{ fontSize: 14, opacity: .8 }}>{l}</div>
             </div>
           ))}

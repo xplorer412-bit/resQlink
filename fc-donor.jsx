@@ -1,12 +1,12 @@
 // Donor screens: Home, Donation Center, Donate flow, Tracking, Report
 
 const DONATE_TYPES = [
-  { id: 'money', label: 'เงิน', icon: 'Banknote', color: '#22A06B' },
-  { id: 'food', label: 'อาหาร/น้ำ', icon: 'Utensils', color: '#FF9F43' },
-  { id: 'cloth', label: 'เสื้อผ้า/ผ้าห่ม', icon: 'Shirt', color: '#48A9D6' },
-  { id: 'med', label: 'ยา/เวชภัณฑ์', icon: 'Pill', color: '#E74C3C' },
-  { id: 'safety', label: 'หน้ากาก/ป้องกัน', icon: 'ShieldPlus', color: '#6C757D' },
-  { id: 'gear', label: 'อุปกรณ์', icon: 'Flashlight', color: '#123B5D' },
+  { id: 'money', label: 'เงิน', icon: 'Banknote' },
+  { id: 'food', label: 'อาหาร/น้ำ', icon: 'Utensils' },
+  { id: 'cloth', label: 'เสื้อผ้า/ผ้าห่ม', icon: 'Shirt' },
+  { id: 'med', label: 'ยา/เวชภัณฑ์', icon: 'Pill' },
+  { id: 'safety', label: 'หน้ากาก/ป้องกัน', icon: 'ShieldPlus' },
+  { id: 'gear', label: 'อุปกรณ์', icon: 'Flashlight' },
 ];
 const ITEM_LIST = {
   food: ['น้ำดื่ม (แพ็ก)', 'อาหารแห้ง (ชุด)', 'น้ำใช้ (ถัง 20 ลิตร)', 'นมกล่อง (แพ็ก)'],
@@ -37,7 +37,7 @@ function SOSNeedCard({ r }) {
     <div className="card" style={{ border: '2px solid var(--red-soft)' }}>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
         <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}><span className="chip chip-red"><Icon name="Siren" size={14} />SOS</span><HazardChip type={r.hazard} /></span>
-        <span className="muted" style={{ fontSize: 13.5 }}>{r.mins < 1 ? 'เมื่อสักครู่' : r.mins + ' นาทีที่แล้ว'}</span>
+        <span className="muted" style={{ fontSize: 14 }}>{r.mins < 1 ? 'เมื่อสักครู่' : r.mins + ' นาทีที่แล้ว'}</span>
       </div>
       <h4 style={{ fontSize: 17, marginTop: 10 }}>ต้องการ {r.needs.map(n => (FC_DATA.NEEDS[n] || FC_DATA.NEEDS.other).short).join(', ')} · {r.people} คน</h4>
       <p className="muted row" style={{ fontSize: 14, marginTop: 4, gap: 4 }}><Icon name="MapPin" size={14} />{publicArea(r.area)}</p>
@@ -69,7 +69,8 @@ function LiveSOSSection({ limit, title = 'คำร้อง SOS ล่าสุ
 // ---------- ความต้องการรายพื้นที่ / รายจังหวัด ----------
 // รวมของที่ผู้บริจาคเครื่องนี้ส่งไปแล้ว (pledges) เพื่อให้เห็นว่าการขาดแคลนลดลง
 const RANK = { low: 0, med: 1, high: 2 };
-const pctColor = (p) => p < 40 ? 'var(--red)' : p < 75 ? 'var(--orange)' : 'var(--green)';
+// แถบความคืบหน้าใช้สีกรมท่าสีเดียว ความเร่งด่วนบอกด้วยตัวเลขสีแดงข้างแถบ
+const pctColor = () => 'var(--navy)';
 const areaById = (id) => FC_DATA.areaNeeds.find(x => x.id === id);
 function areaItems(fc, a) {
   const pl = (fc.pledges || {})[a.id] || {};
@@ -109,16 +110,16 @@ function NeedBar({ it, adding = 0, dim, noName }) {
   const addPct = Math.min(100 - it.pct, Math.round(Math.min(adding, it.gap) / it.need * 100));
   return (
     <div style={{ opacity: dim ? .45 : 1 }}>
-      <div className="row" style={{ justifyContent: 'space-between', fontSize: 14.5, marginBottom: 4, gap: 8 }}>
+      <div className="row" style={{ justifyContent: 'space-between', fontSize: 14, marginBottom: 4, gap: 8 }}>
         <span style={{ minWidth: 0 }}>{noName ? '' : it.k}</span>
         <span className="muted" style={{ whiteSpace: 'nowrap' }}>
-          {adding > 0 ? <>ขาด {it.gap.toLocaleString()} → <b style={{ color: after ? 'var(--orange-dk)' : 'var(--green)' }}>{after ? after.toLocaleString() : 'ครบ!'}</b></>
+          {adding > 0 ? <>ขาด {it.gap.toLocaleString()} → <b style={{ color: after ? 'var(--orange-dk)' : 'var(--green)' }}>{after ? after.toLocaleString() : 'ครบแล้ว'}</b></>
             : it.gap > 0 ? <>ขาดอีก <b style={{ color: it.pct < 40 ? 'var(--red-dk)' : 'var(--ink)' }}>{it.gap.toLocaleString()}</b> / {it.need.toLocaleString()}</> : <b style={{ color: 'var(--green)' }}>ครบแล้ว</b>}
         </span>
       </div>
       <div className="progress" style={{ display: 'flex' }}>
         <i style={{ width: it.pct + '%', background: pctColor(it.pct), borderRadius: addPct ? '5px 0 0 5px' : 5 }} />
-        {addPct > 0 && <i style={{ width: addPct + '%', background: 'repeating-linear-gradient(45deg, var(--green) 0 6px, #7EE2B0 6px 12px)', borderRadius: '0 5px 5px 0' }} />}
+        {addPct > 0 && <i style={{ width: addPct + '%', background: 'repeating-linear-gradient(45deg, var(--orange) 0 6px, var(--orange-soft) 6px 12px)', borderRadius: '0 5px 5px 0' }} />}
       </div>
     </div>
   );
@@ -132,13 +133,13 @@ function ProvinceCard({ p, compact, onSelect }) {
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ minWidth: 0 }}>
           <h3 style={{ fontSize: 19 }}>จ.{p.prov}</h3>
-          <p className="muted" style={{ fontSize: 13.5 }}>{p.areas.length} พื้นที่ · ผู้ประสบภัย {p.people.toLocaleString()} คน{p.sos.length > 0 && <> · <b style={{ color: 'var(--red-dk)' }}>SOS {p.sos.length}</b></>}</p>
+          <p className="muted" style={{ fontSize: 14 }}>{p.areas.length} พื้นที่ · ผู้ประสบภัย {p.people.toLocaleString()} คน{p.sos.length > 0 && <> · <b style={{ color: 'var(--red-dk)' }}>SOS {p.sos.length}</b></>}</p>
         </div>
         <span className={'chip ' + LEVEL[p.level][1]}>{LEVEL[p.level][0]}</span>
       </div>
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>{p.hazards.map(h => <HazardChip key={h} type={h} />)}</div>
       {p.need > 0 && <div>
-        <div className="row" style={{ justifyContent: 'space-between', fontSize: 13.5, marginBottom: 4 }}><span className="muted">ได้รับแล้วรวม</span><b>{p.pct}%</b></div>
+        <div className="row" style={{ justifyContent: 'space-between', fontSize: 14, marginBottom: 4 }}><span className="muted">ได้รับแล้วรวม</span><b>{p.pct}%</b></div>
         <div className="progress" style={{ height: 8 }}><i style={{ width: p.pct + '%', background: pctColor(p.pct) }} /></div>
       </div>}
       {top.length > 0 && <div style={{ borderTop: '1px solid var(--line)', paddingTop: 10 }}>
@@ -146,7 +147,7 @@ function ProvinceCard({ p, compact, onSelect }) {
         <div className="stack" style={{ gap: 8 }}>{top.map(it => <NeedBar key={it.k} it={it} />)}</div>
       </div>}
       {p.need === 0 && p.sos.length > 0 && <p style={{ fontSize: 14, color: 'var(--red-dk)' }}>มีคำร้อง SOS ที่ยังรอความช่วยเหลือ</p>}
-      <span className="row" style={{ gap: 4, color: '#2B86B5', fontWeight: 600, fontFamily: 'var(--f-head)', fontSize: 15 }}>ดูและเลือกพื้นที่ช่วย <Icon name="ChevronRight" size={18} /></span>
+      <span className="row" style={{ gap: 4, color: 'var(--link)', fontWeight: 600, fontFamily: 'var(--f-head)', fontSize: 15 }}>ดูและเลือกพื้นที่ช่วย <Icon name="ChevronRight" size={18} /></span>
     </button>
   );
 }
@@ -158,24 +159,24 @@ function DonorHome() {
   const totalGap = provs.reduce((s, p) => s + p.gap, 0);
   return (
     <div className="screen">
-      <AppHeader title="สวัสดี คุณธนา" sub="ขอบคุณที่ร่วมช่วยเหลือผู้ประสบภัยทุกพื้นที่" right={<BellButton />} />
+      <AppHeader title="ภาพรวมการบริจาค" sub="ของที่ยังขาดในพื้นที่ประสบภัยตอนนี้" right={<BellButton />} />
       <div className="scroll pad">
         <div className="two-col wide-r">
           <div className="sticky-col">
             <div className="card" style={{ background: 'var(--navy)', color: '#fff' }}>
               <p style={{ fontSize: 15, opacity: .85 }}>ตอนนี้ยังขาดของบริจาครวม</p>
               <div className="row" style={{ alignItems: 'baseline', gap: 8, marginTop: 2, flexWrap: 'wrap' }}>
-                <b style={{ fontFamily: 'var(--f-head)', fontSize: 40 }}>{totalGap.toLocaleString()}</b><span style={{ fontSize: 18 }}>ชิ้น</span>
+                <b className="fig" style={{ fontSize: 44, color: 'var(--orange)' }}>{totalGap.toLocaleString()}</b><span style={{ fontSize: 18 }}>ชิ้น</span>
               </div>
               <p style={{ fontSize: 14, opacity: .75 }}>ใน {provs.length} จังหวัด · {FC_DATA.areaNeeds.length} พื้นที่ · คำร้อง SOS {fc.liveSOS.length} รายการ</p>
-              <button className="btn btn-primary" style={{ marginTop: 16 }} onClick={() => fc.tab('center')}><Icon name="MapPinned" size={22} /> เลือกพื้นที่ที่จะช่วย</button>
+              <button className="btn" style={{ marginTop: 16, background: '#fff', color: 'var(--navy)' }} onClick={() => fc.tab('center')}><Icon name="MapPinned" size={22} /> เลือกพื้นที่ที่จะช่วย</button>
             </div>
 
             <div className="sec-h"><h3>บริจาคอะไรดี?</h3></div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))', gap: 10 }}>
               {DONATE_TYPES.map(t => (
                 <button key={t.id} onClick={() => fc.go('donate', { type: t.id })} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 58, height: 58, borderRadius: 18, background: '#fff', boxShadow: 'var(--shadow)', color: t.color, display: 'grid', placeItems: 'center' }}><Icon name={t.icon} size={26} /></span>
+                  <span style={{ width: 56, height: 56, borderRadius: 12, background: '#fff', boxShadow: 'var(--shadow)', color: 'var(--ink-2)', display: 'grid', placeItems: 'center' }}><Icon name={t.icon} size={24} /></span>
                   <span style={{ fontSize: 13, fontWeight: 600, textAlign: 'center', lineHeight: 1.2 }}>{t.label}</span>
                 </button>
               ))}
@@ -186,7 +187,7 @@ function DonorHome() {
               <button className="card" style={{ width: '100%', textAlign: 'left' }} onClick={() => fc.tab('dtrack')}>
                 <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}><span className="muted" style={{ fontSize: 14 }}>#{latest.id} · {latest.date}</span><span className={'chip ' + (latest.status === 3 ? 'chip-green' : 'chip-sky')}><span className="d" />{DTRACK_STEPS[latest.status].label}</span></div>
                 <h4 style={{ fontSize: 17, marginTop: 8 }}>{latest.title}</h4>
-                <div className="steps" style={{ marginTop: 12 }}>{[0, 1, 2, 3].map(i => <i key={i} style={{ background: i <= latest.status ? 'var(--sky)' : undefined }} />)}</div>
+                <div className="steps" style={{ marginTop: 12 }}>{[0, 1, 2, 3].map(i => <i key={i} style={{ background: i <= latest.status ? 'var(--navy)' : undefined }} />)}</div>
               </button>
             </>}
           </div>
@@ -222,7 +223,7 @@ function AreaCard({ a, full }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {items.map(it => <NeedBar key={it.k} it={it} />)}
       </div>
-      {mine > 0 && <p style={{ fontSize: 13.5, color: 'var(--green)', fontWeight: 600, marginTop: 10 }} className="row"><Icon name="HeartHandshake" size={16} />คุณช่วยพื้นที่นี้แล้ว {mine.toLocaleString()} ชิ้น</p>}
+      {mine > 0 && <p style={{ fontSize: 14, color: 'var(--green)', fontWeight: 600, marginTop: 10 }} className="row"><Icon name="HeartHandshake" size={16} />คุณช่วยพื้นที่นี้แล้ว {mine.toLocaleString()} ชิ้น</p>}
       <button className="btn btn-primary btn-sm" style={{ width: '100%', marginTop: 14 }} onClick={() => fc.go('donate', { area: a.id })}>ช่วยพื้นที่นี้</button>
     </div>
   );
@@ -260,7 +261,7 @@ function DonationCenter() {
           <div className="card" style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
               <div>
-                <button className="row" style={{ gap: 4, color: '#2B86B5', fontWeight: 600, fontSize: 14, marginBottom: 4 }} onClick={() => setProv(null)}><Icon name="ChevronLeft" size={16} />ทุกจังหวัด</button>
+                <button className="row" style={{ gap: 4, color: 'var(--link)', fontWeight: 600, fontSize: 14, marginBottom: 4 }} onClick={() => setProv(null)}><Icon name="ChevronLeft" size={16} />ทุกจังหวัด</button>
                 <h2 style={{ fontSize: 24 }}>จ.{P.prov}</h2>
                 <p className="muted" style={{ fontSize: 14 }}>{P.areas.length} พื้นที่ · ผู้ประสบภัย {P.people.toLocaleString()} คน · ได้รับแล้ว {P.pct}%</p>
               </div>
@@ -301,14 +302,14 @@ function NeedsPanel({ sos, a, type, items, amount }) {
         <p className="np-title"><Icon name="Target" size={16} />คุณกำลังช่วย</p>
         <div className="row" style={{ gap: 10, marginTop: 6 }}>
           <HazardIcon type={sos.hazard} size={40} iconSize={20} />
-          <div style={{ minWidth: 0 }}><b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>คำร้อง SOS #{sos.id}</b><p className="muted" style={{ fontSize: 13.5 }}>{publicArea(sos.area)} · {sos.people} คน</p></div>
+          <div style={{ minWidth: 0 }}><b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>คำร้อง SOS #{sos.id}</b><p className="muted" style={{ fontSize: 14 }}>{publicArea(sos.area)} · {sos.people} คน</p></div>
         </div>
         <p className="np-title" style={{ marginTop: 12 }}>สิ่งที่ผู้ประสบภัยต้องการ</p>
         <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-          {sos.needs.map(n => { const N = FC_DATA.NEEDS[n] || FC_DATA.NEEDS.other; const on = type && NEED_TO_DONATE[n] === type; return <span key={n} className="chip" style={{ background: on ? N.color : N.color + '1F', color: on ? '#fff' : N.color }}><Icon name={N.icon} size={14} />{N.label}</span>; })}
+          {sos.needs.map(n => { const N = FC_DATA.NEEDS[n] || FC_DATA.NEEDS.other; const on = type && NEED_TO_DONATE[n] === type; return <span key={n} className="chip" style={{ background: on ? 'var(--navy)' : 'var(--raise)', color: on ? '#fff' : 'var(--ink-2)' }}><Icon name={N.icon} size={14} />{N.label}</span>; })}
         </div>
-        {sos.flags.length > 0 && <p style={{ fontSize: 13.5, marginTop: 8, color: 'var(--ink-2)' }}>กลุ่มเปราะบาง: {sos.flags.join(', ')}</p>}
-        <p style={{ fontSize: 13.5, marginTop: 8, color: 'var(--ink-2)' }}>ของที่ช่วยได้: {types.map(t => DONATE_TYPES.find(d => d.id === t).label).join(', ')}</p>
+        {sos.flags.length > 0 && <p style={{ fontSize: 14, marginTop: 8, color: 'var(--ink-2)' }}>กลุ่มเปราะบาง: {sos.flags.join(', ')}</p>}
+        <p style={{ fontSize: 14, marginTop: 8, color: 'var(--ink-2)' }}>ของที่ช่วยได้: {types.map(t => DONATE_TYPES.find(d => d.id === t).label).join(', ')}</p>
         {items && Object.values(items).some(n => n) && <p style={{ fontSize: 14, marginTop: 8, color: 'var(--green)', fontWeight: 600 }}>คุณกำลังให้: {Object.entries(items).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')}</p>}
       </div>
     );
@@ -327,14 +328,14 @@ function NeedsPanel({ sos, a, type, items, amount }) {
       <p className="np-title"><Icon name="Target" size={16} />คุณกำลังช่วย</p>
       <div className="row" style={{ gap: 10, marginTop: 6 }}>
         <HazardIcon type={a.hazard} size={40} iconSize={20} />
-        <div style={{ minWidth: 0, flex: 1 }}><b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>{a.area} จ.{a.prov}</b><p className="muted" style={{ fontSize: 13.5 }}>{FC_DATA.HAZARDS[a.hazard].short} · ผู้ประสบภัย {a.people.toLocaleString()} คน</p></div>
+        <div style={{ minWidth: 0, flex: 1 }}><b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>{a.area} จ.{a.prov}</b><p className="muted" style={{ fontSize: 14 }}>{FC_DATA.HAZARDS[a.hazard].short} · ผู้ประสบภัย {a.people.toLocaleString()} คน</p></div>
         <span className={'chip ' + LEVEL[a.level][1]}>{LEVEL[a.level][0]}</span>
       </div>
       <p className="np-title" style={{ marginTop: 12 }}>สิ่งที่พื้นที่นี้ยังขาด</p>
       <div className="stack" style={{ gap: 10, marginTop: 8 }}>
         {shown.map(it => <NeedBar key={it.k} it={it} adding={(items || {})[it.k] || 0} dim={type && type !== 'money' && it.type !== type} />)}
       </div>
-      {list.length > 4 && <button style={{ marginTop: 8, color: '#2B86B5', fontWeight: 600, fontSize: 14 }} onClick={() => setMore(!more)}>{more ? 'ย่อ' : `ดูทั้งหมด (${list.length})`}</button>}
+      {list.length > 4 && <button style={{ marginTop: 8, color: 'var(--link)', fontWeight: 600, fontSize: 14 }} onClick={() => setMore(!more)}>{more ? 'ย่อ' : `ดูทั้งหมด (${list.length})`}</button>}
       {type === 'money' && amount > 0 && top && <p style={{ fontSize: 14, marginTop: 10, color: 'var(--green)', fontWeight: 600 }}>เงิน {amount.toLocaleString()} บาท จะใช้ซื้อ{top.k.replace(/ \(.+\)/, '')} ≈ {Math.floor(amount / (PRICE[top.k] || 150)).toLocaleString()} หน่วย (ขาดมากที่สุด)</p>}
     </div>
   );
@@ -358,20 +359,20 @@ function DropPointCard({ p, kind, on, onPick, type }) {
       onClick={() => onPick(p.id)} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onPick(p.id))}
       style={{ cursor: 'pointer', border: '2.5px solid ' + (on ? 'var(--orange)' : 'var(--line)'), boxShadow: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div className="row" style={{ alignItems: 'flex-start', gap: 10 }}>
-        <span style={{ width: 40, height: 40, borderRadius: 12, background: kind === 'shelter' ? 'var(--green-soft)' : 'var(--sky-soft)', color: kind === 'shelter' ? 'var(--green)' : '#2B86B5', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={kind === 'shelter' ? 'House' : 'Users'} size={20} /></span>
+        <span style={{ width: 40, height: 40, borderRadius: 12, background: kind === 'shelter' ? 'var(--green-soft)' : 'var(--sky-soft)', color: kind === 'shelter' ? 'var(--green)' : 'var(--link)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={kind === 'shelter' ? 'House' : 'Users'} size={20} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>{p.name}</b>
-          {p.contact && <p className="muted" style={{ fontSize: 13.5 }}>ผู้ประสานงาน: {p.contact}</p>}
+          {p.contact && <p className="muted" style={{ fontSize: 14 }}>ผู้ประสานงาน: {p.contact}</p>}
         </div>
         {on ? <Icon name="CircleCheck" size={24} color="var(--orange)" /> : p.dist ? <span className="muted" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{p.dist} กม.</span> : null}
       </div>
-      <p className="row" style={{ fontSize: 14.5, gap: 6, alignItems: 'flex-start', lineHeight: 1.45 }}><Icon name="MapPin" size={16} color="var(--red)" style={{ marginTop: 2 }} /><span>{p.address}</span></p>
-      <p className="row muted" style={{ fontSize: 13.5, gap: 6 }}><Icon name="Clock" size={15} />{p.hours}</p>
+      <p className="row" style={{ fontSize: 14, gap: 6, alignItems: 'flex-start', lineHeight: 1.45 }}><Icon name="MapPin" size={16} color="var(--red)" style={{ marginTop: 2 }} /><span>{p.address}</span></p>
+      <p className="row muted" style={{ fontSize: 14, gap: 6 }}><Icon name="Clock" size={15} />{p.hours}</p>
       {kind === 'shelter' && p.cap > 0 && <div>
-        <div className="row" style={{ justifyContent: 'space-between', fontSize: 13.5, marginBottom: 3 }}><span className="muted">พักอยู่ {p.now.toLocaleString()} / {p.cap.toLocaleString()} คน</span>{full && <b style={{ color: 'var(--red-dk)' }}>ใกล้เต็ม</b>}</div>
-        <div className="progress" style={{ height: 6 }}><i style={{ width: Math.round(p.now / p.cap * 100) + '%', background: full ? 'var(--red)' : 'var(--sky)' }} /></div>
+        <div className="row" style={{ justifyContent: 'space-between', fontSize: 14, marginBottom: 3 }}><span className="muted">พักอยู่ {p.now.toLocaleString()} / {p.cap.toLocaleString()} คน</span>{full && <b style={{ color: 'var(--red-dk)' }}>ใกล้เต็ม</b>}</div>
+        <div className="progress" style={{ height: 6 }}><i style={{ width: Math.round(p.now / p.cap * 100) + '%', background: full ? 'var(--red)' : 'var(--navy)' }} /></div>
       </div>}
-      {kind === 'shelter' && <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><span className="muted" style={{ fontSize: 13 }}>รับของ:</span>{p.accepts.map(t => { const d = DONATE_TYPES.find(x => x.id === t); const match = t === type; return <span key={t} className="chip" style={{ height: 24, fontSize: 12, background: match ? 'var(--green)' : '#EEF2F5', color: match ? '#fff' : 'var(--ink-2)' }}>{match && <Icon name="Check" size={12} stroke={3} />}{d.label}</span>; })}</div>}
+      {kind === 'shelter' && <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><span className="muted" style={{ fontSize: 13 }}>รับของ:</span>{p.accepts.map(t => { const d = DONATE_TYPES.find(x => x.id === t); const match = t === type; return <span key={t} className="chip" style={{ height: 24, fontSize: 12, background: match ? 'var(--green)' : 'var(--raise)', color: match ? '#fff' : 'var(--ink-2)' }}>{match && <Icon name="Check" size={12} stroke={3} />}{d.label}</span>; })}</div>}
       {kind === 'shelter' && !p.accepts.includes(type) && <p style={{ fontSize: 13, color: 'var(--orange-dk)' }}>ศูนย์นี้ยังไม่ได้แจ้งว่ารับของประเภทนี้ โปรดโทรสอบถามก่อนส่ง</p>}
       {on && <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button className="btn btn-outline btn-sm" style={{ flex: 1 }} onClick={copy}><Icon name="Copy" size={16} />คัดลอกที่อยู่</button>
@@ -388,7 +389,7 @@ function DeliveryPicker({ dest, setDest, pts, targetLabel, type }) {
       <button className="card deliv-mode" aria-pressed={on} onClick={() => setDest({ mode: id, sub: id === 'deliver' ? dest.sub : null, id: null })}
         style={{ textAlign: 'left', display: 'flex', gap: 12, alignItems: 'center', border: '2.5px solid ' + (on ? 'var(--orange)' : 'transparent') }}>
         <span style={{ width: 46, height: 46, borderRadius: 14, background: on ? 'var(--orange)' : 'var(--orange-soft)', color: on ? '#fff' : 'var(--orange-dk)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={icon} size={24} /></span>
-        <span style={{ flex: 1, minWidth: 0 }}><b style={{ display: 'block', fontFamily: 'var(--f-head)', fontSize: 17 }}>{title}</b><span style={{ fontSize: 13.5, color: 'var(--ink-3)' }}>{desc}</span></span>
+        <span style={{ flex: 1, minWidth: 0 }}><b style={{ display: 'block', fontFamily: 'var(--f-head)', fontSize: 17 }}>{title}</b><span style={{ fontSize: 14, color: 'var(--ink-3)' }}>{desc}</span></span>
         {on && <Icon name="CircleCheck" size={24} color="var(--orange)" />}
       </button>
     );
@@ -408,11 +409,11 @@ function DeliveryPicker({ dest, setDest, pts, targetLabel, type }) {
           {dest.sub === 'self' && (
             <div className="card" style={{ marginTop: 12, boxShadow: 'none', background: 'var(--sky-soft)', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <p className="row" style={{ gap: 8, fontSize: 15 }}><Icon name="Car" size={20} color="var(--navy)" /><b>นำของไปส่งถึงผู้ประสบภัยด้วยตัวเอง</b></p>
-              <p style={{ fontSize: 14.5 }}>ปลายทาง: <b>{targetLabel}</b></p>
+              <p style={{ fontSize: 14 }}>ปลายทาง: <b>{targetLabel}</b></p>
               <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)' }}>
                 <li>เช็กเส้นทางที่ปิดในหน้าข่าวสารก่อนออกเดินทาง</li>
                 <li>ไม่เข้าพื้นที่ที่เจ้าหน้าที่ประกาศห้าม · แนะนำให้นัดจุดส่งมอบกับอาสาในพื้นที่</li>
-                {pts.volunteers[0] && <li>ติดต่ออาสาในพื้นที่: {pts.volunteers[0].name} <a href={'tel:' + pts.volunteers[0].phone.replace(/-/g, '')} style={{ color: '#2B86B5', fontWeight: 600 }}>{pts.volunteers[0].phone}</a></li>}
+                {pts.volunteers[0] && <li>ติดต่ออาสาในพื้นที่: {pts.volunteers[0].name} <a href={'tel:' + pts.volunteers[0].phone.replace(/-/g, '')} style={{ color: 'var(--link)', fontWeight: 600 }}>{pts.volunteers[0].phone}</a></li>}
               </ul>
             </div>
           )}
@@ -507,7 +508,7 @@ function DonateFlow() {
                       <button key={x.id} className="card area-pick" aria-pressed={on} onClick={() => setArea(x.id)} style={{ textAlign: 'left', border: '2.5px solid ' + (on ? 'var(--orange)' : 'transparent'), display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <div className="row" style={{ gap: 10 }}>
                           <HazardIcon type={x.hazard} size={38} iconSize={20} />
-                          <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontFamily: 'var(--f-head)', fontSize: 16.5 }}>{x.area} จ.{x.prov}</b><p className="muted" style={{ fontSize: 13.5 }}>{FC_DATA.HAZARDS[x.hazard].short} · {x.people.toLocaleString()} คน · ต้องการ {its.length} รายการ</p></div>
+                          <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>{x.area} จ.{x.prov}</b><p className="muted" style={{ fontSize: 14 }}>{FC_DATA.HAZARDS[x.hazard].short} · {x.people.toLocaleString()} คน · ต้องการ {its.length} รายการ</p></div>
                           {on ? <Icon name="CircleCheck" size={26} color="var(--orange)" /> : <span className={'chip ' + LEVEL[x.level][1]}>{LEVEL[x.level][0]}</span>}
                         </div>
                         <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>{its.slice(0, 3).map(i => <span key={i.k} className="chip chip-gray" style={{ fontWeight: 500 }}>{i.k.replace(/ \(.+\)/, '')} <b style={{ color: 'var(--red-dk)' }}>ขาด {i.gap.toLocaleString()}</b></span>)}</div>
@@ -527,10 +528,10 @@ function DonateFlow() {
                   const want = sos ? (sosTypes.includes(d.id) ? ['ผู้ประสบภัยขอ'] : []) : aItems.filter(i => i.type === d.id && i.gap > 0).map(i => i.k.replace(/ \(.+\)/, '') + ' ' + i.gap.toLocaleString());
                   return (
                     <button key={d.id} className="card" onClick={() => setType(d.id)} aria-pressed={type === d.id} style={{ display: 'flex', gap: 14, alignItems: 'center', border: '2.5px solid ' + (type === d.id ? 'var(--orange)' : 'transparent'), textAlign: 'left', opacity: d.id !== 'money' && !want.length ? .6 : 1 }}>
-                      <span style={{ width: 50, height: 50, borderRadius: 15, background: d.color + '1F', color: d.color, display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={d.icon} size={26} /></span>
+                      <span style={{ width: 48, height: 48, borderRadius: 12, background: 'var(--raise)', color: 'var(--ink-2)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={d.icon} size={26} /></span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'block', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 18 }}>บริจาค{d.label}</span>
-                        <span style={{ display: 'block', fontSize: 13.5, lineHeight: 1.4, color: want.length ? 'var(--red-dk)' : 'var(--ink-3)' }}>
+                        <span style={{ display: 'block', fontSize: 14, lineHeight: 1.4, color: want.length ? 'var(--red-dk)' : 'var(--ink-3)' }}>
                           {d.id === 'money' ? 'ศูนย์ฯ จัดซื้อของที่ขาดมากที่สุดให้' : want.length ? 'ต้องการ: ' + want.join(', ') : 'พื้นที่นี้ยังไม่ขาด'}
                         </span>
                       </span>
@@ -561,15 +562,15 @@ function DonateFlow() {
                       <div style={{ flex: '1 1 180px', minWidth: 0 }}>
                         <div style={{ fontSize: 17, fontWeight: 600 }}>{k}</div>
                         {it ? <div style={{ marginTop: 6 }}><NeedBar it={it} adding={n} noName /></div>
-                          : sos ? <span className="muted" style={{ fontSize: 13.5 }}>แนะนำ {sos.people} ชิ้น สำหรับ {sos.people} คน</span>
-                          : <span className="muted" style={{ fontSize: 13.5 }}>ไม่อยู่ในรายการที่พื้นที่นี้ขาด</span>}
-                        {it && n < it.gap && <button style={{ fontSize: 13.5, color: '#2B86B5', fontWeight: 600, marginTop: 4 }} onClick={() => setQty(k, it.gap)}>ใส่ให้ครบที่ขาด ({it.gap.toLocaleString()})</button>}
+                          : sos ? <span className="muted" style={{ fontSize: 14 }}>แนะนำ {sos.people} ชิ้น สำหรับ {sos.people} คน</span>
+                          : <span className="muted" style={{ fontSize: 14 }}>ไม่อยู่ในรายการที่พื้นที่นี้ขาด</span>}
+                        {it && n < it.gap && <button style={{ fontSize: 14, color: 'var(--link)', fontWeight: 600, marginTop: 4 }} onClick={() => setQty(k, it.gap)}>ใส่ให้ครบที่ขาด ({it.gap.toLocaleString()})</button>}
                       </div>
                       <div className="row" style={{ gap: 6 }}>
                         <button className="iconbtn" style={{ width: 40, height: 40, background: 'var(--sky-soft)', boxShadow: 'none' }} onClick={() => qty(k, -1)} aria-label="ลด"><Icon name="Minus" size={20} color="var(--navy)" /></button>
                         <input className="qty-in" inputMode="numeric" value={n} onChange={e => setQty(k, +e.target.value.replace(/\D/g, '') || 0)} aria-label={'จำนวน ' + k} />
                         <button className="iconbtn" style={{ width: 40, height: 40, background: 'var(--sky-soft)', boxShadow: 'none' }} onClick={() => qty(k, 1)} aria-label="เพิ่ม"><Icon name="Plus" size={20} color="var(--navy)" /></button>
-                        <button className="iconbtn" style={{ width: 44, height: 40, background: 'var(--sky-soft)', boxShadow: 'none', fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 13, color: 'var(--navy)' }} onClick={() => qty(k, 10)} aria-label="เพิ่ม 10">+10</button>
+                        <button className="iconbtn" style={{ width: 44, height: 40, background: 'var(--sky-soft)', boxShadow: 'none', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 13, color: 'var(--navy)' }} onClick={() => qty(k, 10)} aria-label="เพิ่ม 10">+10</button>
                       </div>
                     </div>
                   );
@@ -580,7 +581,7 @@ function DonateFlow() {
             {step === 3 && (
               <>
                 <div className="card" style={{ background: 'var(--green-soft)', boxShadow: 'none', marginBottom: 14 }}>
-                  <p className="np-title" style={{ color: '#167A51' }}><Icon name="HeartHandshake" size={16} />สรุปสิ่งที่คุณช่วย</p>
+                  <p className="np-title" style={{ color: 'var(--green)' }}><Icon name="HeartHandshake" size={16} />สรุปสิ่งที่คุณช่วย</p>
                   <p style={{ fontSize: 15, marginTop: 6 }}>ให้: <b>{sos ? 'คำร้อง SOS #' + sos.id : a.area + ' จ.' + a.prov}</b></p>
                   {type === 'money' ? <p style={{ fontSize: 15 }}>เงิน <b>{amount.toLocaleString()} บาท</b> เพื่อจัดซื้อของที่ขาดมากที่สุด</p>
                     : <ul style={{ margin: '6px 0 0', paddingLeft: 20, fontSize: 15, lineHeight: 1.7 }}>{given.map(([k, n]) => { const it = aItems.find(i => i.k === k); return <li key={k}><b>{k} × {n.toLocaleString()}</b>{it && it.gap > 0 && <span className="muted"> — ขาด {it.gap.toLocaleString()} → {Math.max(0, it.gap - n) ? Math.max(0, it.gap - n).toLocaleString() : 'ครบ'}</span>}</li>; })}</ul>}
@@ -603,7 +604,7 @@ function DonateFlow() {
                 {slip ? (
                   <div className="row" style={{ gap: 10 }}>
                     <PhotoPlaceholder label={type === 'money' ? 'สลิป.jpg' : 'ของบริจาค.jpg'} style={{ width: 96 }} />
-                    <div style={{ flex: 1 }}><span className="chip chip-green"><Icon name="Check" size={14} stroke={3} />แนบแล้ว</span><br /><button style={{ color: '#2B86B5', fontWeight: 600, marginTop: 8 }} onClick={() => setSlip(false)}>เปลี่ยนรูป</button></div>
+                    <div style={{ flex: 1 }}><span className="chip chip-green"><Icon name="Check" size={14} stroke={3} />แนบแล้ว</span><br /><button style={{ color: 'var(--link)', fontWeight: 600, marginTop: 8 }} onClick={() => setSlip(false)}>เปลี่ยนรูป</button></div>
                   </div>
                 ) : (
                   <button className="photo-slot" style={{ width: '100%' }} onClick={() => setSlip(true)}><Icon name="Upload" size={24} /> อัปโหลดรูป</button>
@@ -636,7 +637,7 @@ function DonateTrackScreen() {
           return (
             <div key={d.id} className="card">
               <button style={{ width: '100%', textAlign: 'left', display: 'flex', gap: 12, alignItems: 'center' }} onClick={() => setOpen(isOpen ? null : d.id)} aria-expanded={isOpen}>
-                <span style={{ width: 46, height: 46, borderRadius: 14, background: t.color + '1F', color: t.color, display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={t.icon} size={24} /></span>
+                <span style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--raise)', color: 'var(--ink-2)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={t.icon} size={24} /></span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ fontFamily: 'var(--f-head)', fontSize: 16, display: 'block' }}>{d.title}</b>
                   <span className="muted" style={{ fontSize: 14 }}>#{d.id} · {d.area} · {d.date}</span>
@@ -644,7 +645,7 @@ function DonateTrackScreen() {
                 <Icon name={isOpen ? 'ChevronUp' : 'ChevronDown'} size={22} color="var(--ink-3)" />
               </button>
               <div className="row" style={{ marginTop: 12, gap: 6, flexWrap: 'wrap' }}>{d.hazard && <HazardChip type={d.hazard} />}{d.reqId && <span className="chip chip-red"><Icon name="Siren" size={14} />ให้คำร้อง #{d.reqId}</span>}<span className={'chip ' + (d.status === 3 ? 'chip-green' : 'chip-sky')}><span className="d" />{DTRACK_STEPS[d.status].label}</span></div>
-              {d.dest && <p className="row" style={{ fontSize: 14, marginTop: 10, gap: 6, alignItems: 'flex-start', color: 'var(--ink-2)' }}><Icon name={d.dest.icon || 'Truck'} size={16} style={{ marginTop: 2 }} /><span><b>{d.dest.kind}</b>{d.dest.name !== d.dest.address && <> · {d.dest.name}</>}<br /><span className="muted" style={{ fontSize: 13.5 }}>{d.dest.address}</span></span></p>}
+              {d.dest && <p className="row" style={{ fontSize: 14, marginTop: 10, gap: 6, alignItems: 'flex-start', color: 'var(--ink-2)' }}><Icon name={d.dest.icon || 'Truck'} size={16} style={{ marginTop: 2 }} /><span><b>{d.dest.kind}</b>{d.dest.name !== d.dest.address && <> · {d.dest.name}</>}<br /><span className="muted" style={{ fontSize: 14 }}>{d.dest.address}</span></span></p>}
               {isOpen && (
                 <div className="fade-in" style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--line)' }}>
                   <Timeline steps={DTRACK_STEPS} cur={d.status === 3 ? 4 : d.status} />
@@ -667,7 +668,7 @@ function DonateTrackScreen() {
 
 function ReportScreen() {
   const fc = useFC();
-  const bars = [['อาหาร/น้ำ', 38, '#FF9F43'], ['เงิน', 26, '#22A06B'], ['หน้ากาก/ป้องกัน', 14, '#6C757D'], ['ยา', 10, '#E74C3C'], ['เสื้อผ้า/ผ้าห่ม', 8, '#48A9D6'], ['อุปกรณ์', 4, '#123B5D']];
+  const bars = [['อาหาร/น้ำ', 38], ['เงิน', 26], ['หน้ากาก/ป้องกัน', 14], ['ยา', 10], ['เสื้อผ้า/ผ้าห่ม', 8], ['อุปกรณ์', 4]];
   const byHz = [['flood', 3120], ['haze', 1850], ['landslide', 640], ['fire', 520], ['drought', 410], ['cold', 300]];
   const max = Math.max(...byHz.map(x => x[1]));
   return (
@@ -675,10 +676,10 @@ function ReportScreen() {
       <AppHeader title="รายงานผลการช่วยเหลือ" sub="ข้อมูลรวมทุกภัยพิบัติ · 30 วันล่าสุด" right={<BellButton />} />
       <div className="scroll pad">
         <div className="stat-grid">
-          {[['6,840', 'ครัวเรือนได้รับความช่วยเหลือ', 'var(--navy)'], ['฿3.9 ล้าน', 'ยอดบริจาครวม', 'var(--green)'], ['28,400', 'ชิ้นของที่ส่งมอบแล้ว', 'var(--orange-dk)'], ['91%', 'ส่งถึงภายใน 48 ชม.', '#2B86B5']].map(([n, l, c], i) => (
-            <div key={i} className="card" style={{ padding: 14 }}>
-              <div style={{ fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 26, color: c }}>{n}</div>
-              <div className="muted" style={{ fontSize: 14, lineHeight: 1.35 }}>{l}</div>
+          {[['6,840', 'ครัวเรือนได้รับความช่วยเหลือ'], ['฿3.9 ล้าน', 'ยอดบริจาครวม'], ['28,400', 'ชิ้นของที่ส่งมอบแล้ว'], ['91%', 'ส่งถึงภายใน 48 ชม.']].map(([n, l], i) => (
+            <div key={i} className="card stat">
+              <div className="muted" style={{ fontSize: 14, lineHeight: 1.4 }}>{l}</div>
+              <div className="stat-n">{n}</div>
             </div>
           ))}
         </div>
@@ -690,18 +691,18 @@ function ReportScreen() {
                 const h = FC_DATA.HAZARDS[k];
                 return (
                   <div key={k}>
-                    <div className="row" style={{ justifyContent: 'space-between', fontSize: 15, marginBottom: 5 }}><span className="row" style={{ gap: 6 }}><Icon name={h.icon} size={16} color={h.color} />{h.label}</span><b>{n.toLocaleString()}</b></div>
-                    <div className="progress"><i style={{ width: (n / max * 100) + '%', background: h.color }} /></div>
+                    <div className="row" style={{ justifyContent: 'space-between', fontSize: 15, marginBottom: 5 }}><span className="row" style={{ gap: 6 }}><Icon name={h.icon} size={16} color="var(--ink-3)" />{h.label}</span><b>{n.toLocaleString()}</b></div>
+                    <div className="progress"><i style={{ width: (n / max * 100) + '%', background: n === max ? 'var(--navy)' : 'var(--ink-4)' }} /></div>
                   </div>
                 );
               })}
             </div>
             <div className="sec-h"><h3>ประเภทการบริจาค</h3></div>
             <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {bars.map(([l, p, c]) => (
+              {bars.map(([l, p], i) => (
                 <div key={l}>
                   <div className="row" style={{ justifyContent: 'space-between', fontSize: 15, marginBottom: 5 }}><span>{l}</span><b>{p}%</b></div>
-                  <div className="progress"><i style={{ width: p + '%', background: c }} /></div>
+                  <div className="progress"><i style={{ width: p + '%', background: i === 0 ? 'var(--navy)' : 'var(--ink-4)' }} /></div>
                 </div>
               ))}
             </div>

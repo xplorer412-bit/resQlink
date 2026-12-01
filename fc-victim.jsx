@@ -14,17 +14,31 @@ function AlertCarousel() {
   const fc = useFC();
   const list = FC_DATA.ACTIVE_HAZARDS;
   const [i, setI] = useState(0);
-  useEffect(() => { const t = setInterval(() => setI(x => (x + 1) % list.length), 5000); return () => clearInterval(t); }, []);
+  // หยุดหมุนเมื่อผู้ใช้ชี้/โฟกัสอยู่ เลือกเอง หรือตั้งค่าลดการเคลื่อนไหว (WCAG 2.2.2)
+  const [hold, setHold] = useState(false);
+  const [picked, setPicked] = useState(false);
+  const reduce = useMedia('(prefers-reduced-motion: reduce)');
+  useEffect(() => {
+    if (hold || picked || reduce) return;
+    const t = setInterval(() => setI(x => (x + 1) % list.length), 6000);
+    return () => clearInterval(t);
+  }, [hold, picked, reduce]);
   const a = list[i]; const h = FC_DATA.HAZARDS[a.hazard];
+  const holdOn = () => setHold(true), holdOff = (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHold(false); };
   return (
-    <div>
-      <button key={i} className="alert-banner fade-in" style={{ background: h.color }} onClick={() => fc.go('guide', { h: a.hazard, phase: 'during' })}>
-        <span style={{ width: 42, height: 42, borderRadius: 12, background: 'rgba(255,255,255,.2)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={h.icon} size={24} /></span>
-        <span style={{ flex: 1, fontSize: 15, lineHeight: 1.35 }}><b>{a.title}</b><br />{a.body}</span>
-        <span className="row tablet-up" style={{ gap: 4, fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>วิธีรับมือ<Icon name="ChevronRight" size={20} /></span>
+    <div role="region" aria-roledescription="carousel" aria-label="เตือนภัยในพื้นที่"
+      onMouseEnter={holdOn} onMouseLeave={() => setHold(false)} onFocus={holdOn} onBlur={holdOff}>
+      <button className="alert-banner" onClick={() => fc.go('guide', { h: a.hazard, phase: 'during' })}>
+        <span style={{ width: 44, height: 44, borderRadius: 8, background: 'var(--on-dark-1)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={h.icon} size={24} /></span>
+        <span key={i} className="fade-in" style={{ flex: 1, fontSize: 15, lineHeight: 1.35 }} aria-live={hold || picked ? 'polite' : 'off'}><b>{a.title}</b><br />{a.body}</span>
+        <span className="row tablet-up" style={{ gap: 4, fontFamily: 'var(--f-head)', fontWeight: 500, fontSize: 14, whiteSpace: 'nowrap' }}>วิธีรับมือ<Icon name="ChevronRight" size={20} /></span>
         <span className="mobile-only"><Icon name="ChevronRight" size={22} /></span>
       </button>
-      <div className="alert-dots">{list.map((_, k) => <i key={k} className={k === i ? 'on' : ''} onClick={() => setI(k)} />)}</div>
+      <div className="alert-dots">{list.map((x, k) => (
+        <button key={k} className={k === i ? 'on' : ''} aria-current={k === i ? 'true' : undefined}
+          aria-label={'เตือนภัยที่ ' + (k + 1) + ' จาก ' + list.length + ': ' + x.title}
+          onClick={() => { setI(k); setPicked(true); }}><i /></button>
+      ))}</div>
     </div>
   );
 }
@@ -32,19 +46,18 @@ function AlertCarousel() {
 function SOSHero() {
   const fc = useFC();
   return (
-    <div className="card" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '26px 16px 20px' }}>
-      <button className="sos-wrap" style={{ width: 190, height: 190 }} onClick={() => fc.go('sos')} aria-label="ขอความช่วยเหลือฉุกเฉิน">
-        <span className="sos-ring" /><span className="sos-ring r2" />
-        <span style={{ position: 'relative', width: 176, height: 176, borderRadius: '50%', background: 'var(--red)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px rgba(231,76,60,.45), inset 0 -6px 0 rgba(0,0,0,.12)' }}>
-          <span style={{ fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 46, lineHeight: 1 }}>SOS</span>
-          <span style={{ fontFamily: 'var(--f-head)', fontWeight: 500, fontSize: 17, marginTop: 6 }}>ขอความช่วยเหลือ</span>
+    <div className="card" style={{ marginTop: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '32px 16px 20px' }}>
+      <button className="sos-btn" onClick={() => fc.go('sos')} aria-label="ขอความช่วยเหลือฉุกเฉิน">
+        <span className="sos-disc">
+          <span style={{ fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 48, lineHeight: 1, letterSpacing: '.02em' }}>SOS</span>
+          <span style={{ fontFamily: 'var(--f-head)', fontWeight: 500, fontSize: 16, marginTop: 8, opacity: .92 }}>ขอความช่วยเหลือ</span>
         </span>
       </button>
-      <p style={{ fontSize: 16, color: 'var(--ink-2)', marginTop: 18, textAlign: 'center' }}>ใช้ได้กับทุกภัย · กดปุ่มเพื่อแจ้งเหตุ ใช้เวลาไม่ถึง 1 นาที</p>
-      <div style={{ marginTop: 14, width: '100%', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 10 }}>
-        <a className="btn btn-outline btn-sm" href="tel:1784"><Icon name="Phone" size={20} /> โทร 1784</a>
-        <a className="btn btn-outline btn-sm" href="tel:1669"><Icon name="Ambulance" size={20} /> 1669</a>
-        <button className="btn btn-outline btn-sm" onClick={() => fc.toast('ศูนย์พักพิงใกล้สุด: รร.บางบาลวิทยา 2.1 กม.')}><Icon name="House" size={20} /> ศูนย์พักพิง</button>
+      <p style={{ fontSize: 16, color: 'var(--ink-2)', marginTop: 20, textAlign: 'center' }}>ใช้ได้กับทุกภัย · กดปุ่มเพื่อแจ้งเหตุ ใช้เวลาไม่ถึง 1 นาที</p>
+      <div className="sos-quick">
+        <a className="btn btn-outline btn-sm" href="tel:1784"><Icon name="Phone" size={18} /> <span className="tel">1784</span></a>
+        <a className="btn btn-outline btn-sm" href="tel:1669"><Icon name="Ambulance" size={18} /> <span className="tel">1669</span></a>
+        <button className="btn btn-outline btn-sm" onClick={() => fc.toast('ศูนย์พักพิงใกล้สุด: รร.บางบาลวิทยา 2.1 กม.')}><Icon name="House" size={18} /> ที่พักพิง</button>
       </div>
     </div>
   );
@@ -80,7 +93,7 @@ function VictimHome() {
   const fc = useFC();
   return (
     <div className="screen">
-      <AppHeader title="สวัสดี คุณธนา" sub={<span className="row" style={{ gap: 4 }}><Icon name="MapPin" size={14} /> ต.บางหลวง อ.บางบาล</span>} right={<BellButton />} />
+      <AppHeader title="ต.บางหลวง อ.บางบาล" sub={<span className="row" style={{ gap: 4 }}><Icon name="MapPin" size={14} /> จ.พระนครศรีอยุธยา · ตำแหน่งของคุณ</span>} right={<BellButton />} />
       <div className="scroll pad">
         <div className="two-col wide-r">
           <div className="sticky-col">
@@ -127,14 +140,14 @@ function SOSScreen() {
     return (
       <div className="screen" style={{ background: 'var(--red)', color: '#fff', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 30 }}>
         <div className="sos-wrap" style={{ width: 140, height: 140 }}>
-          <span className="sos-ring" style={{ background: '#fff' }} /><span className="sos-ring r2" style={{ background: '#fff' }} />
+          <span className="sos-ring live" style={{ background: '#fff' }} /><span className="sos-ring live r2" style={{ background: '#fff' }} />
           <span style={{ position: 'relative', width: 110, height: 110, borderRadius: '50%', background: '#fff', color: 'var(--red)', display: 'grid', placeItems: 'center' }}><Icon name="Send" size={46} /></span>
         </div>
         <h1 style={{ fontSize: 26, marginTop: 30 }}>กำลังส่งคำร้อง...</h1>
         <p style={{ fontSize: 17, opacity: .9, marginTop: 8 }}>อยู่ในที่ปลอดภัย และเปิดโทรศัพท์ไว้</p>
-        <div style={{ marginTop: 24, background: 'rgba(255,255,255,.14)', borderRadius: 18, padding: 14, maxWidth: 460, width: '100%', textAlign: 'left', display: 'flex', gap: 12, alignItems: 'center' }}>
+        <div style={{ marginTop: 24, background: 'var(--on-dark-1)', borderRadius: 18, padding: 14, maxWidth: 460, width: '100%', textAlign: 'left', display: 'flex', gap: 12, alignItems: 'center' }}>
           <div style={{ width: 120, flex: 'none' }}><GuideArt step={tip} hazard={sending} /></div>
-          <div><b style={{ fontFamily: 'var(--f-head)', fontSize: 17 }}>ระหว่างรอ: {tip[0]}</b><p style={{ fontSize: 14.5, opacity: .92, marginTop: 4, lineHeight: 1.45 }}>{tip[1]}</p></div>
+          <div><b style={{ fontFamily: 'var(--f-head)', fontSize: 17 }}>ระหว่างรอ: {tip[0]}</b><p style={{ fontSize: 14, opacity: .92, marginTop: 4, lineHeight: 1.45 }}>{tip[1]}</p></div>
         </div>
       </div>
     );
@@ -171,7 +184,7 @@ function SOSScreen() {
                   );
                 })}
               </div>
-              <button onClick={() => send(true)} style={{ width: '100%', marginTop: 16, padding: 14, borderRadius: 16, background: 'var(--red-soft)', color: 'var(--red-dk)', display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left' }}>
+              <button onClick={() => send(true)} style={{ width: '100%', marginTop: 16, padding: 14, borderRadius: 12, background: 'var(--red-soft)', color: 'var(--red-dk)', display: 'flex', gap: 10, alignItems: 'center', textAlign: 'left' }}>
                 <Icon name="Zap" size={24} />
                 <span style={{ flex: 1 }}><b style={{ fontFamily: 'var(--f-head)', fontSize: 16 }}>ไม่มีเวลา? ส่งตำแหน่งทันที</b><br /><span style={{ fontSize: 14 }}>ข้ามขั้นตอน ส่ง SOS พร้อม GPS เลย</span></span>
                 <Icon name="ChevronRight" size={22} />
@@ -228,21 +241,21 @@ function SOSScreen() {
 
           {step === 3 && (
             <>
-              <div className="map" style={{ height: 170, borderRadius: 18, marginTop: 12 }}>
+              <div className="map" style={{ height: 168, borderRadius: 12, marginTop: 12 }}>
                 <MapZones items={[{ id: 'me', hazard, x: 50, y: 50 }]} scale={1.6} />
                 <div className="me-dot" style={{ left: '50%', top: '52%' }} />
                 <span className="chip chip-navy" style={{ position: 'absolute', left: 10, bottom: 10 }}><Icon name="LocateFixed" size={14} /> GPS แม่นยำ 8 ม.</span>
               </div>
               <div className="card" style={{ marginTop: 12, boxShadow: 'none', background: 'var(--bg)', display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div className="row"><HazardIcon type={hazard} size={34} iconSize={20} /><span style={{ fontSize: 16, fontWeight: 600 }}>{H.label}</span></div>
-                <div className="row"><Icon name="MapPin" size={22} color="var(--red)" /><span style={{ fontSize: 16, flex: 1 }}><b>12/3 ม.4 ต.บางหลวง</b><br /><span className="muted">อ.บางบาล จ.พระนครศรีอยุธยา</span></span></div>
-                <div className="row" style={{ alignItems: 'flex-start' }}><Icon name="LifeBuoy" size={22} color="var(--red)" />
-                  <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{needs.map(n => <span key={n} className="chip chip-red">{FC_DATA.NEEDS[n].short}</span>)}</span>
+                <div className="row"><Icon name="MapPin" size={22} color="var(--ink-3)" /><span style={{ fontSize: 16, flex: 1 }}><b>12/3 ม.4 ต.บางหลวง</b><br /><span className="muted">อ.บางบาล จ.พระนครศรีอยุธยา</span></span></div>
+                <div className="row" style={{ alignItems: 'flex-start' }}><Icon name="LifeBuoy" size={22} color="var(--ink-3)" />
+                  <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{needs.map(n => <span key={n} className="chip chip-gray">{FC_DATA.NEEDS[n].short}</span>)}</span>
                 </div>
-                <div className="row"><Icon name="Users" size={22} color="var(--red)" /><span style={{ fontSize: 16 }}><b>{people} คน</b>{flags.length > 0 && <span className="muted"> · {flags.join(', ')}</span>}</span></div>
-                {photo && <div className="row"><Icon name="Image" size={22} color="var(--red)" /><span style={{ fontSize: 16 }}>แนบรูป 1 รูป</span></div>}
+                <div className="row"><Icon name="Users" size={22} color="var(--ink-3)" /><span style={{ fontSize: 16 }}><b>{people} คน</b>{flags.length > 0 && <span className="muted"> · {flags.join(', ')}</span>}</span></div>
+                {photo && <div className="row"><Icon name="Image" size={22} color="var(--ink-3)" /><span style={{ fontSize: 16 }}>แนบรูป 1 รูป</span></div>}
               </div>
-              <p className="muted" style={{ fontSize: 14, marginTop: 12, textAlign: 'center' }}>เบอร์ติดต่อ 081-234-5678 จะถูกส่งให้อาสาสมัคร · สายด่วน{H.short} <a href={'tel:' + H.hotline[0]} style={{ color: 'var(--red-dk)', fontWeight: 700 }}>{H.hotline[0]}</a></p>
+              <p className="muted" style={{ fontSize: 14, marginTop: 12, textAlign: 'center' }}>เบอร์ติดต่อ 081-234-5678 จะถูกส่งให้อาสาสมัคร · สายด่วน{H.short} <a className="tel" href={'tel:' + H.hotline[0]} style={{ color: 'var(--red-dk)' }}>{H.hotline[0]}</a></p>
             </>
           )}
         </div>
@@ -285,7 +298,7 @@ function TrackScreen() {
         <div className="two-col">
           <div>
             <div className="card" style={{ background: done ? 'var(--green)' : 'var(--navy)', color: '#fff', display: 'flex', gap: 14, alignItems: 'center' }}>
-              <span style={{ width: 54, height: 54, borderRadius: 16, background: 'rgba(255,255,255,.15)', display: 'grid', placeItems: 'center', flex: 'none' }}>
+              <span style={{ width: 54, height: 54, borderRadius: 16, background: 'var(--on-dark-1)', display: 'grid', placeItems: 'center', flex: 'none' }}>
                 <Icon name={TRACK_STEPS[req.status].icon} size={28} />
               </span>
               <div style={{ flex: 1 }}>
@@ -297,7 +310,7 @@ function TrackScreen() {
 
             {req.status >= 2 && (
               <div className="card fade-in" style={{ marginTop: 12, display: 'flex', gap: 12, alignItems: 'center' }}>
-                <span style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--sky-soft)', color: 'var(--navy)', display: 'grid', placeItems: 'center', fontFamily: 'var(--f-head)', fontWeight: 700, fontSize: 20, flex: 'none' }}>ธ</span>
+                <span style={{ width: 50, height: 50, borderRadius: '50%', background: 'var(--sky-soft)', color: 'var(--navy)', display: 'grid', placeItems: 'center', fontFamily: 'var(--f-head)', fontWeight: 600, fontSize: 20, flex: 'none' }}>ธ</span>
                 <div style={{ flex: 1 }}>
                   <b style={{ fontFamily: 'var(--f-head)', fontSize: 17 }}>คุณธนา ใจกล้า</b>
                   <p className="muted" style={{ fontSize: 14 }}>อาสากู้ภัย · {req.hazard === 'flood' ? 'เรือท้องแบน' : 'รถกู้ภัย'}</p>
@@ -312,7 +325,7 @@ function TrackScreen() {
 
             <div className="card" style={{ marginTop: 12 }}>
               <h4 style={{ fontSize: 16, marginBottom: 10 }}>รายละเอียดคำร้อง</h4>
-              <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}><HazardChip type={req.hazard} full />{req.needs.map(n => <span key={n} className="chip chip-red">{FC_DATA.NEEDS[n].short}</span>)}<span className="chip chip-gray">{req.people} คน</span>{req.flags.map(f => <span key={f} className="chip chip-gray">{f}</span>)}</div>
+              <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}><HazardChip type={req.hazard} full />{req.needs.map(n => <span key={n} className="chip chip-gray">{FC_DATA.NEEDS[n].short}</span>)}<span className="chip chip-gray">{req.people} คน</span>{req.flags.map(f => <span key={f} className="chip chip-gray">{f}</span>)}</div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
